@@ -24,9 +24,9 @@ const t = dict.proj;
                 size={18}
                 class="pg-ico"
               />
-              <h3 class="pg-label" data-i18n={`proj.groups.${gi}.label`}>
+              <p class="pg-label" data-i18n={`proj.groups.${gi}.label`}>
                 {g.label}
-              </h3>
+              </p>
               <span class="pg-rule" />
               <span class="pg-meta" data-i18n={`proj.groups.${gi}.note`}>
                 {g.note}
@@ -60,20 +60,15 @@ const t = dict.proj;
                         <p class="p-year" data-i18n={`${base}.year`}>
                           {item.year}
                         </p>
-                        <h4 class="p-title" data-i18n={`${base}.title`}>
+                        <h3 class="p-title" data-i18n={`${base}.title`}>
                           {item.title}
-                        </h4>
-                        {(live || p.model) && (
+                        </h3>
+                        {live && (
                           <div class="p-badges">
-                            {live && (
-                              <span class="live">
-                                <i />
-                                <span data-i18n={`${base}.live`}>{live}</span>
-                              </span>
-                            )}
-                            {p.model?.map((m) => (
-                              <span class="p-model">{m}</span>
-                            ))}
+                            <span class="live">
+                              <i />
+                              <span data-i18n={`${base}.live`}>{live}</span>
+                            </span>
                           </div>
                         )}
                         {(p.link || p.repo) && (
@@ -124,13 +119,6 @@ const t = dict.proj;
                           <p class="p-tech-body" data-i18n={`${base}.tech`}>
                             {item.tech}
                           </p>
-                          <ul class="chips">
-                            {p.tags.map((tag) => (
-                              <li class={tag.hot ? 'hot' : undefined}>
-                                {tag.label}
-                              </li>
-                            ))}
-                          </ul>
                         </details>
                       </div>
                     </div>

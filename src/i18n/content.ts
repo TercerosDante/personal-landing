@@ -89,8 +89,6 @@ export interface Content {
     body: string[];
     /** Accountability statement, pulled out as a callout. */
     accountable: string;
-    /** Closing line. */
-    close: string;
   };
   contact: {
     title: string;
@@ -133,7 +131,7 @@ const en: Content = {
   },
   hero: {
     role: 'Full-Stack Engineer',
-    sub: '6+ years taking products from idea to production with TypeScript, React, Node.js/NestJS and PostgreSQL.',
+    sub: '6+ years taking web products from idea to production, for my own clients and on remote teams.',
     lead: 'I own the <b>full lifecycle</b>: architecture, multi-tenant data isolation, role-based access control, CI/CD and production support. I have integrated third-party APIs, webhooks and LLM features, and shipped React frontends as web, PWA, desktop and Android apps.',
     coreStack: 'Core stack',
     tagline: [
@@ -347,7 +345,7 @@ const en: Content = {
   },
   aiDev: {
     eyebrow: 'AI & Dev',
-    title: 'AI as a productivity multiplier.',
+    title: 'How I work with AI agents.',
     lead: 'AI coding agents are part of my daily workflow, directed through versioned harnesses I built and maintain. Every change is reviewed and tested before it ships.',
     body: [
       'Each harness lives with its project: AGENTS.md and CLAUDE.md files with project rules and mandatory verification gates, custom skills for a spec, plan, analyze and build workflow with explicit acceptance criteria, and implementer and reviewer subagents.',
@@ -355,8 +353,6 @@ const en: Content = {
     ],
     accountable:
       'I remain fully responsible for every line of code that goes to production. Every AI-assisted contribution is carefully reviewed, validated, and adapted to meet my standards for quality, security, and maintainability.',
-    close:
-      'For me, the real value of AI is not automation itself, but the ability to spend more time and energy on problems that create real impact.',
   },
   contact: {
     title: "Let's build something.",
@@ -407,7 +403,7 @@ const es: Content = {
   },
   hero: {
     role: 'Ingeniero Full-Stack',
-    sub: 'Más de 6 años llevando productos de la idea a producción con TypeScript, React, Node.js/NestJS y PostgreSQL.',
+    sub: 'Más de 6 años llevando productos web de la idea a producción, para clientes propios y en equipos remotos.',
     lead: 'Me hago cargo del <b>ciclo completo</b>: arquitectura, aislamiento de datos multi-tenant, control de accesos por rol, CI/CD y soporte en producción. He integrado APIs de terceros, webhooks y funcionalidades con LLM, y he publicado frontends en React como apps web, PWA, de escritorio y Android.',
     coreStack: 'Stack principal',
     tagline: [
@@ -621,7 +617,7 @@ const es: Content = {
   },
   aiDev: {
     eyebrow: 'IA & Dev',
-    title: 'La IA como multiplicador de productividad.',
+    title: 'Cómo trabajo con agentes de IA.',
     lead: 'Los agentes de IA son parte de mi flujo de trabajo diario, dirigidos mediante harnesses versionados que construí y mantengo. Cada cambio se revisa y se prueba antes de llegar a producción.',
     body: [
       'Cada harness vive con su proyecto: archivos AGENTS.md y CLAUDE.md con reglas del proyecto y verificaciones obligatorias, skills propias para un flujo de especificación, plan, análisis y construcción con criterios de aceptación explícitos, y subagentes implementadores y revisores.',
@@ -629,8 +625,6 @@ const es: Content = {
     ],
     accountable:
       'Soy completamente responsable de cada línea de código que llega a producción. Todo lo generado con asistencia de IA es revisado, validado y ajustado para cumplir con estándares de calidad, seguridad y mantenibilidad.',
-    close:
-      'Para mí, el valor real de la IA no es la automatización en sí, sino poder dedicar más tiempo y energía a los problemas que generan mayor impacto.',
   },
   contact: {
     title: 'Construyamos algo.',
