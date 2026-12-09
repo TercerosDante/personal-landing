@@ -1,18 +1,31 @@
 ---
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { projectGroups } from '../data/projects';
 import { dict } from '../i18n/content';
 
 const t = dict.proj;
 
-/**
- * Layout per group, so the section never repeats one composition:
- *   independent → first item is a full-width feature, the rest are splits
- *   team        → a two-column grid of stacked cards
- */
-const variantFor = (kind: string, i: number) =>
-  kind === 'team' ? 'stacked' : i === 0 ? 'feature' : 'split';
+// Full-size WebP of every screenshot, for the viewer (one URL per image).
+const full = await Promise.all(
+  projectGroups.map((g) =>
+    Promise.all(
+      g.items.map((p) =>
+        Promise.all(
+          p.images.map((im) =>
+            getImage({
+              src: im,
+              format: 'webp',
+              width: Math.min(1600, im.width),
+            }),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+/** Thumbnails shown under the cover; the rest are reachable in the viewer. */
+const MAX_THUMBS = 3;
 ---
 
 <section class="sec" id="projects">
@@ -32,121 +45,152 @@ const variantFor = (kind: string, i: number) =>
                 size={18}
                 class="pg-ico"
               />
-              <h3 class="pg-label" data-i18n={`proj.groups.${gi}.label`}>
+              <p class="pg-label" data-i18n={`proj.groups.${gi}.label`}>
                 {g.label}
-              </h3>
+              </p>
               <span class="pg-rule" />
               <span class="pg-meta" data-i18n={`proj.groups.${gi}.note`}>
                 {g.note}
               </span>
             </div>
-            <div class={`proj-grid is-${group.kind}`}>
+            <div class="proj-grid">
               {group.items.map((p, i) => {
                 const item = g.items[i];
                 const live = item.live;
                 const base = `proj.groups.${gi}.items.${i}`;
-                const variant = variantFor(group.kind, i);
-                const sizes =
-                  variant === 'feature'
-                    ? '(max-width:1180px) 92vw, 1100px'
-                    : variant === 'split'
-                      ? '(max-width:900px) 92vw, 540px'
-                      : '(max-width:900px) 92vw, 520px';
+                const shots = full[gi][i];
+                const extra = p.images.length - 1 - MAX_THUMBS;
+                const caps = item.shots ?? [];
+                const capAttr = (k: number) =>
+                  caps[k] ? `data-cap:${base}.shots.${k}` : undefined;
                 return (
-                  <article class={`proj is-${variant} reveal`}>
-                    <div class="proj-thumb">
-                      <Picture
-                        src={p.image}
-                        alt={item.alt ?? ''}
-                        data-i18n-attr={`alt:${base}.alt`}
-                        formats={['avif', 'webp']}
-                        fallbackFormat="webp"
-                        widths={[480, 560, 760, 1100, 1600]}
-                        sizes={sizes}
-                      />
-                      <span class="zoom-hint">
-                        <span class="zh">
-                          <Icon name="ph:magnifying-glass-plus" size={20} />
+                  <article class="proj reveal">
+                    <div class="proj-media">
+                      <div
+                        class="proj-thumb"
+                        data-shot={shots[0].src}
+                        data-cap={caps[0]}
+                        data-i18n-attr={capAttr(0)}
+                      >
+                        <Picture
+                          src={p.images[0]}
+                          alt={item.alt ?? ''}
+                          data-i18n-attr={`alt:${base}.alt`}
+                          formats={['avif', 'webp']}
+                          fallbackFormat="webp"
+                          widths={[400, 560, 800, 1100, 1600]}
+                          sizes="(max-width:760px) 92vw, 380px"
+                        />
+                        <span class="zoom-hint">
+                          <span class="zh">
+                            <Icon name="ph:magnifying-glass-plus" size={20} />
+                          </span>
                         </span>
-                      </span>
+                      </div>
+                      {p.images.length > 1 && (
+                        <ul class="proj-shots">
+                          {p.images.slice(1, 1 + MAX_THUMBS).map((im, k) => (
+                            <li>
+                              <button
+                                type="button"
+                                class="shot"
+                                data-shot={shots[k + 1].src}
+                                data-cap={caps[k + 1]}
+                                aria-label={caps[k + 1] ?? item.alt ?? ''}
+                                data-i18n-attr={
+                                  caps[k + 1]
+                                    ? `aria-label:${base}.shots.${k + 1};data-cap:${base}.shots.${k + 1}`
+                                    : `aria-label:${base}.alt`
+                                }
+                              >
+                                <Picture
+                                  src={im}
+                                  alt=""
+                                  formats={['avif', 'webp']}
+                                  fallbackFormat="webp"
+                                  widths={[160, 320]}
+                                  sizes="120px"
+                                />
+                                {k === MAX_THUMBS - 1 && extra > 0 && (
+                                  <span class="shot-more" aria-hidden="true">
+                                    +{extra}
+                                  </span>
+                                )}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {shots.slice(1 + MAX_THUMBS).map((s, k) => (
+                        <span
+                          hidden
+                          data-shot={s.src}
+                          data-cap={caps[k + 1 + MAX_THUMBS]}
+                          data-i18n-attr={capAttr(k + 1 + MAX_THUMBS)}
+                        />
+                      ))}
                     </div>
                     <div class="proj-body">
-                      <div class="proj-meta">
+                      <div class="p-top">
                         <p class="p-year" data-i18n={`${base}.year`}>
                           {item.year}
                         </p>
-                        <h4 class="p-title" data-i18n={`${base}.title`}>
-                          {item.title}
-                        </h4>
-                        {(live || p.model) && (
-                          <div class="p-badges">
-                            {live && (
-                              <span class="live">
-                                <i />
-                                <span data-i18n={`${base}.live`}>{live}</span>
-                              </span>
-                            )}
-                            {p.model?.map((m) => (
-                              <span class="p-model">{m}</span>
-                            ))}
-                          </div>
-                        )}
-                        {(p.link || p.repo) && (
-                          <div class="p-links">
-                            {p.link && (
-                              <a
-                                class="btn view"
-                                href={p.link}
-                                target="_blank"
-                                rel="noopener"
-                              >
-                                <span data-i18n="proj.view">{t.view}</span>
-                                <Icon name="ph:arrow-up-right" size={15} />
-                              </a>
-                            )}
-                            {p.repo === 'walkthrough' && (
-                              <a class="repo" href="#contact">
-                                <Icon name="ph:github-logo" size={15} />
-                                <span data-i18n="proj.privateRepo">
-                                  {t.privateRepo}
-                                </span>
-                              </a>
-                            )}
-                            {p.repo === 'private' && (
-                              <span class="repo is-locked">
-                                <Icon name="ph:lock-simple" size={15} />
-                                <span data-i18n="proj.privateRepo">
-                                  {t.privateRepo}
-                                </span>
-                              </span>
-                            )}
-                          </div>
+                        {live && (
+                          <span class="live" data-i18n={`${base}.live`}>
+                            {live}
+                          </span>
                         )}
                       </div>
-                      <div class="proj-text">
-                        <p class="p-summary" data-i18n={`${base}.summary`}>
-                          {item.summary}
-                        </p>
-                        <details class="p-tech">
-                          <summary data-i18n="proj.techDetails">
+                      <h3 class="p-title" data-i18n={`${base}.title`}>
+                        {item.title}
+                      </h3>
+                      <p class="p-summary" data-i18n={`${base}.summary`}>
+                        {item.summary}
+                      </p>
+                      <ul class="chips p-stack">
+                        {p.stack.map((s) => (
+                          <li>{s}</li>
+                        ))}
+                      </ul>
+                      <div class="p-links">
+                        {p.link && (
+                          <a
+                            class="btn view"
+                            href={p.link}
+                            target="_blank"
+                            rel="noopener"
+                          >
+                            <span data-i18n="proj.view">{t.view}</span>
+                            <Icon name="ph:arrow-up-right" size={14} />
+                          </a>
+                        )}
+                        <a
+                          class="btn p-case"
+                          href={`/projects/${p.slug}`}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          <span data-i18n="proj.techDetails">
                             {t.techDetails}
-                          </summary>
-                          <div class="p-product">
-                            {item.product.map((par, pi) => (
-                              <p data-i18n={`${base}.product.${pi}`}>{par}</p>
-                            ))}
-                          </div>
-                          <p class="p-tech-body" data-i18n={`${base}.tech`}>
-                            {item.tech}
-                          </p>
-                          <ul class="chips">
-                            {p.tags.map((tag) => (
-                              <li class={tag.hot ? 'hot' : undefined}>
-                                {tag.label}
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
+                          </span>
+                          <Icon name="ph:arrow-up-right" size={14} />
+                        </a>
+                        {p.repo === 'walkthrough' && (
+                          <a class="repo" href="#contact">
+                            <Icon name="ph:github-logo" size={14} />
+                            <span data-i18n="proj.privateRepo">
+                              {t.privateRepo}
+                            </span>
+                          </a>
+                        )}
+                        {p.repo === 'private' && (
+                          <span class="repo is-locked">
+                            <Icon name="ph:lock-simple" size={14} />
+                            <span data-i18n="proj.privateRepo">
+                              {t.privateRepo}
+                            </span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </article>

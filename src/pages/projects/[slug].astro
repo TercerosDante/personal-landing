@@ -1,0 +1,305 @@
+---
+// One page per project (`/projects/<slug>`): what it is, how it is built and
+// my part in it. Copy comes from `src/i18n/cases.ts`; cover, stack and links
+// from `src/data/projects.ts`.
+import { Picture, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Background from '../../components/Background.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import ContactFab from '../../components/ContactFab.astro';
+import Icon from '../../components/Icon.astro';
+import { projectGroups, type ProjectSlug } from '../../data/projects';
+import { site } from '../../data/site';
+import { dict } from '../../i18n/content';
+import { cases, caseUi } from '../../i18n/cases';
+import { caseMedia } from '../../data/caseMedia';
+
+export function getStaticPaths() {
+  return projectGroups.flatMap((g) =>
+    g.items.map((p) => ({ params: { slug: p.slug } })),
+  );
+}
+
+const slug = Astro.params.slug as ProjectSlug;
+const all = projectGroups.flatMap((g) => g.items);
+const project = all.find((p) => p.slug === slug)!;
+const c = cases[slug].en;
+const ui = caseUi.en;
+const others = all.filter((p) => p.slug !== slug);
+
+// Spanish taglines of the other projects, for the "More projects" list.
+const caseTaglines = Object.fromEntries(
+  others.map((o) => [o.slug, cases[o.slug].es.tagline]),
+);
+
+const shots = await Promise.all(
+  project.images.map((im) =>
+    getImage({ src: im, format: 'webp', width: Math.min(1600, im.width) }),
+  ),
+);
+
+const diagram = caseMedia[slug]?.diagram;
+
+// Captions of the screenshots live with the home card copy, so the gallery
+// reads the same on both pages.
+const gi = projectGroups.findIndex((g) => g.items.includes(project));
+const pi = projectGroups[gi].items.indexOf(project);
+const base = `proj.groups.${gi}.items.${pi}`;
+const caps = dict.proj.groups[gi].items[pi].shots ?? [];
+const many = project.images.length > 1;
+---
+
+<Layout
+  title={`${c.name} - ${c.tagline} | ${site.name}`}
+  description={c.intro}
+  i18nEs={{ case: cases[slug].es, caseUi: caseUi.es, caseTaglines }}
+>
+  <Background />
+  <Nav home="/" current="projects" />
+  <main class="wrap case">
+    <header class="case-head">
+      <a class="case-back load-fx" href="/#projects">
+        <Icon name="ph:arrow-left" size={15} />
+        <span data-i18n="caseUi.back">{ui.back}</span>
+      </a>
+      <h1 class="case-name load-fx" style="--i:1">{c.name}</h1>
+      <p class="case-tagline load-fx" style="--i:1" data-i18n="case.tagline">
+        {c.tagline}
+      </p>
+      <p class="case-intro load-fx" style="--i:2" data-i18n="case.intro">
+        {c.intro}
+      </p>
+      <div class="p-links load-fx" style="--i:2">
+        {
+          project.link && (
+            <a
+              class="btn view"
+              href={project.link}
+              target="_blank"
+              rel="noopener"
+            >
+              <span data-i18n="proj.view">{dict.proj.view}</span>
+              <Icon name="ph:arrow-up-right" size={14} />
+            </a>
+          )
+        }
+        <span class="repo is-locked">
+          <Icon name="ph:lock-simple" size={14} />
+          <span data-i18n="proj.privateRepo">{dict.proj.privateRepo}</span>
+        </span>
+      </div>
+      <dl class="case-facts load-fx" style="--i:3">
+        {
+          c.facts.map((f, i) => (
+            <div>
+              <dt data-i18n={`case.facts.${i}.label`}>{f.label}</dt>
+              <dd data-i18n={`case.facts.${i}.value`}>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <div class="proj-media case-gallery reveal" data-gallery>
+      <div class="cg-stage">
+        {
+          project.images.map((im, k) => (
+            <button
+              type="button"
+              class:list={['proj-thumb', 'cg-slide', { on: k === 0 }]}
+              data-shot={shots[k].src}
+              data-cap={caps[k]}
+              data-i18n-attr={
+                caps[k] ? `data-cap:${base}.shots.${k}` : undefined
+              }
+            >
+              <Picture
+                src={im}
+                alt={caps[k] ?? `${c.name}, ${c.tagline}`}
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[
+                  ...[560, 800, 1100].filter((w) => w < im.width),
+                  Math.min(1600, im.width),
+                ]}
+                sizes="(max-width:1180px) 92vw, 1084px"
+                loading={k === 0 ? 'eager' : 'lazy'}
+                fetchpriority={k === 0 ? 'high' : undefined}
+              />
+            </button>
+          ))
+        }
+        {
+          many && (
+            <>
+              <button
+                type="button"
+                class="cg-nav cg-prev"
+                data-cg="-1"
+                aria-label={dict.lightbox.prev}
+                data-i18n-attr="aria-label:lightbox.prev"
+              >
+                <Icon name="ph:caret-left" size={18} />
+              </button>
+              <button
+                type="button"
+                class="cg-nav cg-next"
+                data-cg="1"
+                aria-label={dict.lightbox.next}
+                data-i18n-attr="aria-label:lightbox.next"
+              >
+                <Icon name="ph:caret-right" size={18} />
+              </button>
+            </>
+          )
+        }
+      </div>
+      {
+        many && (
+          <>
+            <p class="cg-cap" aria-live="polite">
+              <span class="cg-count">1 / {project.images.length}</span>
+              {caps.map((cap, k) => (
+                <span
+                  class:list={['cg-text', { on: k === 0 }]}
+                  data-i18n={`${base}.shots.${k}`}
+                >
+                  {cap}
+                </span>
+              ))}
+            </p>
+            <ul class="cg-thumbs">
+              {project.images.map((im, k) => (
+                <li>
+                  <button
+                    type="button"
+                    class="cg-thumb"
+                    aria-label={caps[k]}
+                    aria-current={k === 0 ? 'true' : undefined}
+                    data-i18n-attr={
+                      caps[k] ? `aria-label:${base}.shots.${k}` : undefined
+                    }
+                  >
+                    <Picture
+                      src={im}
+                      alt=""
+                      formats={['avif', 'webp']}
+                      fallbackFormat="webp"
+                      widths={[160, 320]}
+                      sizes="96px"
+                      loading="lazy"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+
+    <div class="case-body">
+      {
+        c.sections.map((s, si) => (
+          <section class="case-sec reveal">
+            <h2 data-i18n={`case.sections.${si}.title`}>{s.title}</h2>
+            <div class="case-sec-main">
+              {diagram?.section === si && c.diagram && (
+                <figure class="case-diagram">
+                  <div class="cd-tiers">
+                    {c.diagram.tiers.map((tier, ti) => (
+                      <div class="cd-tier">
+                        <p
+                          class="cd-label"
+                          data-i18n={`case.diagram.tiers.${ti}.label`}
+                        >
+                          {tier.label}
+                        </p>
+                        <ul class="cd-nodes">
+                          {tier.nodes.map((n, ni) => (
+                            <li>
+                              <b
+                                data-i18n={`case.diagram.tiers.${ti}.nodes.${ni}`}
+                              >
+                                {n}
+                              </b>
+                              <span>{diagram.tiers[ti][ni]}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <figcaption data-i18n="case.diagram.caption">
+                    {c.diagram.caption}
+                  </figcaption>
+                </figure>
+              )}
+              {s.body?.map((par, pi) => (
+                <p data-i18n={`case.sections.${si}.body.${pi}`}>{par}</p>
+              ))}
+              {s.items && (
+                <dl class="case-items">
+                  {s.items.map((it, ii) => (
+                    <div>
+                      <dt data-i18n={`case.sections.${si}.items.${ii}.name`}>
+                        {it.name}
+                      </dt>
+                      <dd data-i18n={`case.sections.${si}.items.${ii}.text`}>
+                        {it.text}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </section>
+        ))
+      }
+      <section class="case-sec reveal">
+        <h2 data-i18n="caseUi.stack">{ui.stack}</h2>
+        <div class="case-sec-main">
+          <ul class="chips">
+            {
+              project.tags.map((t) => (
+                <li class={t.hot ? 'hot' : undefined}>{t.label}</li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="case-end reveal">
+      <p data-i18n="case.closing">{c.closing}</p>
+      <a class="btn solid" href="/#contact">
+        <span data-i18n="caseUi.contact">{ui.contact}</span>
+        <Icon name="ph:arrow-right" size={15} />
+      </a>
+    </div>
+
+    <nav class="case-more reveal" aria-labelledby="caseMore">
+      <p class="case-more-l" id="caseMore" data-i18n="caseUi.more">{ui.more}</p>
+      <ul>
+        {
+          others.map((o) => (
+            <li>
+              <a href={`/projects/${o.slug}`}>
+                <b>{cases[o.slug].en.name}</b>
+                <span data-i18n={`caseTaglines.${o.slug}`}>
+                  {cases[o.slug].en.tagline}
+                </span>
+                <Icon name="ph:arrow-right" size={15} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </main>
+  <Footer />
+  <ContactFab />
+  <Lightbox />
+</Layout>

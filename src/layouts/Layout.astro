@@ -3,21 +3,30 @@ import '../styles/global.css';
 import { Font } from 'astro:assets';
 import { site } from '../data/site';
 import { content } from '../i18n/content';
+import {
+  activePalette,
+  palettes,
+  paletteCss,
+  type PaletteName,
+} from '../data/palettes';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Extra Spanish copy for this page only, merged into the embedded i18n data. */
+  i18nEs?: Record<string, unknown>;
 }
 
 const {
   title = `${site.name} · ${site.role}`,
   description = site.description,
+  i18nEs = {},
 } = Astro.props;
 
 // Spanish copy + the EN-only bits the client needs (typewriter words, contact
 // form states), embedded once for the in-place language toggle (src/scripts/i18n.ts).
 const i18nData = {
-  es: content.es,
+  es: { ...content.es, ...i18nEs },
   enExtra: {
     tagline: content.en.hero.tagline,
     form: {
@@ -34,6 +43,15 @@ const i18nData = {
     },
   },
 };
+
+// Production ships only the active palette. In dev every palette is emitted so
+// `?palette=<name>` can preview them (see src/data/palettes.ts).
+const names = Object.keys(palettes) as PaletteName[];
+const paletteStyles = (import.meta.env.DEV ? names : [activePalette])
+  .map(paletteCss)
+  .join('');
+const light: Record<string, string> = palettes[activePalette].light;
+const themeColor = light.paper ?? '#f3f1ec';
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
@@ -60,23 +78,56 @@ const personLd = {
     'AWS',
     'Docker',
     'Kubernetes',
+    'Multi-tenant SaaS',
+    'REST APIs',
+    'Webhooks',
+    'LLM integrations',
+    'CI/CD',
   ],
   sameAs: [site.linkedin, site.github].filter(Boolean),
 };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette={activePalette}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#14171d" />
-    {/* Apply a saved manual theme before first paint (hash pinned in vercel.json CSP). */}
-    <script is:inline>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={themeColor} />
+    {paletteStyles && <style is:inline set:html={paletteStyles} />}
+    {
+      import.meta.env.DEV && (
+        <script
+          is:inline
+          set:html={`var p=new URLSearchParams(location.search).get("palette");if(${JSON.stringify(names)}.indexOf(p)>-1)document.documentElement.dataset.palette=p`}
+        />
+      )
+    }
+    {
+      /* Apply a saved manual theme before first paint (hash pinned in vercel.json CSP). */
+    }
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light')
+          document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <noscript
       ><style>
-        .load-fx,.reveal{opacity:1!important;transform:none!important;filter:none!important}.topbar{transform:none!important}.name-reveal{clip-path:none!important}
+        .load-fx,
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+        .topbar {
+          transform: none !important;
+        }
+        .name-reveal {
+          clip-path: none !important;
+        }
       </style></noscript
     >
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -111,7 +162,8 @@ const personLd = {
       set:html={JSON.stringify(personLd)}
     />
 
-    <Font cssVariable="--font-archivo" />
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-body" />
     <Font cssVariable="--font-mono" />
   </head>
   <body>

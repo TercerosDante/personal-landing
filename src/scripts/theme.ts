@@ -1,11 +1,11 @@
 /**
- * Light / dark theme. Dark is the default (per the owner), regardless of the OS
- * setting; light is opt-in.
+ * Light / dark theme. Light is the default (per the owner), regardless of the OS
+ * setting; dark is opt-in.
  *
  * A manual choice from `#themeToggle` is stored in `localStorage.theme` and
  * stamped as `<html data-theme>`; an inline script in Layout.astro re-applies it
  * before first paint. Keeps `<meta name="theme-color">` in sync (mobile browser
- * chrome) and dispatches `themechange` so canvas drawing can re-read tokens.
+ * chrome).
  */
 import { getLang } from './i18n';
 
@@ -16,15 +16,14 @@ const metaColor = document.querySelector<HTMLMetaElement>(
   'meta[name="theme-color"]',
 );
 
-/** Browser-chrome colors, matching `--paper` in each theme (global.css). */
-const CHROME = { dark: '#14171d', light: '#f3f1ec' } as const;
-
 export function isDark(): boolean {
-  return root.dataset.theme !== 'light';
+  return root.dataset.theme === 'dark';
 }
 
 function syncMeta(): void {
-  metaColor?.setAttribute('content', isDark() ? CHROME.dark : CHROME.light);
+  // Browser-chrome color follows `--paper` of the active palette and theme.
+  const paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+  if (paper) metaColor?.setAttribute('content', paper);
 }
 
 function updateLabel(): void {
@@ -49,7 +48,6 @@ btn?.addEventListener('click', () => {
   }
   updateLabel();
   syncMeta();
-  window.dispatchEvent(new CustomEvent('themechange'));
 });
 
 window.addEventListener('langchange', updateLabel);

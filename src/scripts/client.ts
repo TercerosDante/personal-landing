@@ -57,47 +57,6 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 })();
 
-/* ============================== BLUEPRINT GRID (static, theme-aware) ============================== */
-(() => {
-  const cv = document.getElementById('warp') as HTMLCanvasElement | null;
-  const ctx = cv?.getContext('2d');
-  if (!cv || !ctx) return;
-  const GAP = 46;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function draw(): void {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    cv!.width = W * dpr;
-    cv!.height = H * dpr;
-    cv!.style.width = `${W}px`;
-    cv!.style.height = `${H}px`;
-    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx!.clearRect(0, 0, W, H);
-    ctx!.lineWidth = 1;
-    ctx!.strokeStyle =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue('--grid')
-        .trim() || 'rgba(48,66,96,0.07)';
-    const cols = Math.ceil(W / GAP) + 2;
-    const rows = Math.ceil(H / GAP) + 2;
-    for (let r = 0; r < rows; r++) {
-      ctx!.beginPath();
-      ctx!.moveTo(0, r * GAP);
-      ctx!.lineTo(W, r * GAP);
-      ctx!.stroke();
-    }
-    for (let c = 0; c < cols; c++) {
-      ctx!.beginPath();
-      ctx!.moveTo(c * GAP, 0);
-      ctx!.lineTo(c * GAP, H);
-      ctx!.stroke();
-    }
-  }
-  draw();
-  window.addEventListener('resize', draw);
-  window.addEventListener('themechange', draw);
-})();
-
 /* ============================== NAV (menu · smooth scroll · active link) ============================== */
 (() => {
   const nav = document.getElementById('nav');
@@ -168,24 +127,44 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 
 /* ============================== CONTACT FORM (validate · POST · /api/contact) ============================== */
-(() => {
-  const f = document.getElementById('cform') as HTMLFormElement | null;
-  if (!f) return;
+// Every `form.cform` on the page (Contact section + floating widget) gets the
+// same behaviour; nothing is looked up by id so instances stay independent.
+document.querySelectorAll<HTMLFormElement>('form.cform').forEach(initForm);
+
+// Turnstile's script is loaded once and shared by every form.
+const tsQueue: Array<() => void> = [];
+let tsRequested = false;
+function withTurnstile(cb: () => void): void {
+  if (window.turnstile) return cb();
+  tsQueue.push(cb);
+  if (tsRequested) return;
+  tsRequested = true;
+  window.onTurnstileLoad = () => tsQueue.splice(0).forEach((fn) => fn());
+  const s = document.createElement('script');
+  s.src =
+    'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+  s.async = true;
+  s.defer = true;
+  document.head.appendChild(s);
+}
+
+function initForm(f: HTMLFormElement): void {
   const btn = f.querySelector<HTMLButtonElement>('.cform-send');
-  const statusEl = document.getElementById('cformStatus');
-  const hp = f.querySelector<HTMLInputElement>('#cf-website');
+  const statusEl = f.querySelector<HTMLElement>('.cform-status');
+  const hp = f.querySelector<HTMLInputElement>('[name="website"]');
 
   // Turnstile (optional, lazy). The widget element only exists when a site key
   // is configured, so without keys this is a no-op and the form is unaffected.
-  const tsEl = f.querySelector<HTMLElement>('#ts-widget');
+  const tsEl = f.querySelector<HTMLElement>('.ts-widget');
   const tsKey = tsEl?.dataset.sitekey;
   let tsToken = '';
+  let tsId: string | undefined;
   let tsLoaded = false;
   const loadTurnstile = (): void => {
     if (!tsEl || !tsKey || tsLoaded) return;
     tsLoaded = true;
-    window.onTurnstileLoad = () => {
-      window.turnstile?.render(tsEl, {
+    withTurnstile(() => {
+      tsId = window.turnstile?.render(tsEl, {
         sitekey: tsKey,
         appearance: 'interaction-only',
         theme: 'auto',
@@ -199,27 +178,21 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           tsToken = '';
         },
       });
-    };
-    const s = document.createElement('script');
-    s.src =
-      'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
-    s.async = true;
-    s.defer = true;
-    document.head.appendChild(s);
+    });
   };
   // Load the widget on first interaction so it stays off the initial page load.
   if (tsEl) f.addEventListener('focusin', loadTurnstile, { once: true });
 
   type Key = 'name' | 'email' | 'message';
   const fields: Record<Key, HTMLInputElement | HTMLTextAreaElement | null> = {
-    name: f.querySelector('#cf-name'),
-    email: f.querySelector('#cf-email'),
-    message: f.querySelector('#cf-msg'),
+    name: f.querySelector('[name="name"]'),
+    email: f.querySelector('[name="email"]'),
+    message: f.querySelector('[name="message"]'),
   };
   const errEls: Record<Key, HTMLElement | null> = {
-    name: document.getElementById('cf-name-err'),
-    email: document.getElementById('cf-email-err'),
-    message: document.getElementById('cf-msg-err'),
+    name: f.querySelector('[data-err="name"]'),
+    email: f.querySelector('[data-err="email"]'),
+    message: f.querySelector('[data-err="message"]'),
   };
 
   // Rules mirror the Zod schema in src/pages/api/contact.ts (kept in sync by
@@ -330,7 +303,7 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // A used or expired Turnstile token can't be replayed; reset for a clean
       // retry either way.
       tsToken = '';
-      window.turnstile?.reset?.();
+      if (tsId) window.turnstile?.reset?.(tsId);
     } catch {
       // No response at all (offline, DNS, CORS): a connection problem.
       statusKind = 'error';
@@ -341,6 +314,41 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       renderStatus();
     }
   });
+}
+
+/* ============================== FLOATING CONTACT WIDGET ============================== */
+(() => {
+  const fab = document.getElementById('fab');
+  const panel = document.getElementById('fabPanel');
+  const toggle = document.getElementById('fabToggle');
+  if (!fab || !panel || !toggle) return;
+  const setOpen = (open: boolean, focus = true): void => {
+    panel.hidden = !open;
+    fab.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!focus) return;
+    if (open) panel.querySelector<HTMLInputElement>('[name="name"]')?.focus();
+    else toggle.focus();
+  };
+  toggle.addEventListener('click', () =>
+    setOpen(!fab.classList.contains('open')),
+  );
+  document
+    .getElementById('fabClose')
+    ?.addEventListener('click', () => setOpen(false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) setOpen(false);
+  });
+  // The Contact section has the same form and links: step aside while it shows.
+  const contact = document.getElementById('contact');
+  if (contact)
+    new IntersectionObserver(
+      ([entry]) => {
+        fab.classList.toggle('away', entry.isIntersecting);
+        if (entry.isIntersecting && !panel.hidden) setOpen(false, false);
+      },
+      { threshold: 0.25 },
+    ).observe(contact);
 })();
 
 /* ============================== IMAGE LIGHTBOX ============================== */
@@ -350,10 +358,33 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lbCap = document.getElementById('lbCap');
   const lbClose = document.getElementById('lbClose');
   if (!lb || !lbImg) return;
-  const open = (src: string, alt: string) => {
-    lbImg.src = src;
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+  let shots: { src: string; cap: string }[] = [];
+  let at = 0;
+  let cover: HTMLImageElement | null = null;
+  const show = (i: number) => {
+    at = (i + shots.length) % shots.length;
+    // A shot with its own caption (project pages) shows it; otherwise the
+    // cover's alt names the project.
+    const cap = shots[at].cap;
+    const alt = cap || cover?.getAttribute('alt') || '';
+    lbImg.src = shots[at].src;
     lbImg.alt = alt;
-    if (lbCap) lbCap.textContent = alt.replace(/,.*$/, '');
+    const many = shots.length > 1;
+    if (lbCap)
+      lbCap.textContent =
+        (cap || alt.replace(/,.*$/, '')) +
+        (many ? `  ${at + 1} / ${shots.length}` : '');
+    if (lbPrev) lbPrev.hidden = !many;
+    if (lbNext) lbNext.hidden = !many;
+  };
+  const open = (media: HTMLElement, i: number) => {
+    shots = Array.from(media.querySelectorAll<HTMLElement>('[data-shot]')).map(
+      (el) => ({ src: el.dataset.shot || '', cap: el.dataset.cap || '' }),
+    );
+    cover = media.querySelector('.proj-thumb img');
+    show(i);
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   };
@@ -361,19 +392,68 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     lb.classList.remove('open');
     document.body.style.overflow = '';
   };
-  document.querySelectorAll<HTMLElement>('.proj-thumb').forEach((t) => {
-    const im = t.querySelector('img');
-    if (im)
-      t.addEventListener('click', () =>
-        open(im.getAttribute('src') || '', im.getAttribute('alt') || ''),
-      );
+  document.querySelectorAll<HTMLElement>('.proj-media').forEach((media) => {
+    media.querySelectorAll<HTMLElement>('.proj-thumb,.shot').forEach((el) =>
+      el.addEventListener('click', () => {
+        const all = Array.from(media.querySelectorAll('[data-shot]'));
+        open(media, Math.max(0, all.indexOf(el)));
+      }),
+    );
   });
   lbClose?.addEventListener('click', close);
+
+  // Project page gallery: one stage, thumbnails and arrows switch the slide.
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const slides = Array.from(g.querySelectorAll<HTMLElement>('.cg-slide'));
+    const texts = Array.from(g.querySelectorAll<HTMLElement>('.cg-text'));
+    const thumbs = Array.from(g.querySelectorAll<HTMLElement>('.cg-thumb'));
+    const count = g.querySelector('.cg-count');
+    const n = slides.length;
+    if (n < 2) return;
+    let cur = 0;
+    const go = (i: number) => {
+      cur = (i + n) % n;
+      slides.forEach((el, k) => el.classList.toggle('on', k === cur));
+      texts.forEach((el, k) => el.classList.toggle('on', k === cur));
+      thumbs.forEach((el, k) =>
+        k === cur
+          ? el.setAttribute('aria-current', 'true')
+          : el.removeAttribute('aria-current'),
+      );
+      if (count) count.textContent = `${cur + 1} / ${n}`;
+      const strip = thumbs[cur]?.closest<HTMLElement>('.cg-thumbs');
+      const li = thumbs[cur]?.parentElement;
+      if (strip && li)
+        strip.scrollTo({
+          left: li.offsetLeft - (strip.clientWidth - li.offsetWidth) / 2,
+          behavior: 'smooth',
+        });
+    };
+    thumbs.forEach((el, k) => el.addEventListener('click', () => go(k)));
+    g.querySelectorAll<HTMLElement>('[data-cg]').forEach((el) =>
+      el.addEventListener('click', () => go(cur + Number(el.dataset.cg))),
+    );
+  });
+  lbPrev?.addEventListener('click', () => show(at - 1));
+  lbNext?.addEventListener('click', () => show(at + 1));
   lb.addEventListener('click', (e) => {
-    if (e.target !== lbImg) close();
+    const el = e.target as HTMLElement;
+    if (el !== lbImg && !el.closest('.lb-nav')) close();
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lb.classList.contains('open')) close();
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (shots.length > 1 && e.key === 'ArrowLeft') show(at - 1);
+    else if (shots.length > 1 && e.key === 'ArrowRight') show(at + 1);
+  });
+  // Swipe between screenshots on touch screens.
+  let x0: number | null = null;
+  lbImg.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+  lbImg.addEventListener('pointerup', (e) => {
+    if (x0 === null || shots.length < 2) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
   });
 })();
 

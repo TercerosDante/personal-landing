@@ -1,0 +1,61 @@
+---
+// Floating contact shortcuts, fixed bottom-right: a WhatsApp link and a button
+// that opens the contact form in a small panel. Hidden while the Contact
+// section itself is on screen. Behaviour: src/scripts/client.ts.
+import Icon from './Icon.astro';
+import ContactForm from './ContactForm.astro';
+import { site } from '../data/site';
+import { dict } from '../i18n/content';
+
+const t = dict.contact;
+---
+
+<div class="fab" id="fab">
+  <div
+    class="fab-panel"
+    id="fabPanel"
+    role="dialog"
+    aria-labelledby="fabTitle"
+    hidden
+  >
+    <div class="fab-head">
+      <p class="fab-title" id="fabTitle" data-i18n="contact.title">
+        {t.title}
+      </p>
+      <button
+        class="fab-x"
+        id="fabClose"
+        type="button"
+        aria-label={t.fabClose}
+        data-i18n-attr="aria-label:contact.fabClose"
+      >
+        <Icon name="ph:x" size={16} />
+      </button>
+    </div>
+    <ContactForm id="fw" compact />
+  </div>
+  <a
+    class="fab-btn fab-wa"
+    href={site.whatsapp}
+    target="_blank"
+    rel="noopener"
+    aria-label={t.fabWhatsapp}
+    title={t.fabWhatsapp}
+    data-i18n-attr="aria-label:contact.fabWhatsapp;title:contact.fabWhatsapp"
+  >
+    <Icon name="ph:whatsapp-logo" size={24} />
+  </a>
+  <button
+    class="fab-btn fab-msg"
+    id="fabToggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="fabPanel"
+    aria-label={t.fabOpen}
+    title={t.fabOpen}
+    data-i18n-attr="aria-label:contact.fabOpen;title:contact.fabOpen"
+  >
+    <Icon name="ph:chat-circle-dots" size={24} class="fab-i-open" />
+    <Icon name="ph:x" size={22} class="fab-i-close" />
+  </button>
+</div>

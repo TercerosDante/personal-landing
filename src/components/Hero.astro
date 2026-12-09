@@ -10,15 +10,29 @@ import { dict } from '../i18n/content';
 <section class="sec intro" id="about">
   <div class="hero-grid">
     <div class="hero-copy">
-      <p class="hero-role load-fx">
-        <span data-i18n="hero.role">{dict.hero.role}</span>
-        <span class="tagline" aria-hidden="true"
-          ><span class="tw" id="tw"></span></span
-        >
-      </p>
+      <div class="hero-top">
+        <figure class="portrait">
+          <Picture
+            src={profile}
+            alt={`${site.name}, ${site.role}`}
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            widths={[64, 128, 192]}
+            sizes="56px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
+        <p class="hero-role load-fx">
+          <span data-i18n="hero.role">{dict.hero.role}</span>
+          <span class="tagline" aria-hidden="true"
+            ><span class="tw" id="tw"></span></span
+          >
+        </p>
+      </div>
       <h1 class="hero-name">
         <span class="name-reveal">
-          {site.firstName}
+          {site.firstName}{' '}
           <span class="l2">{site.lastName}</span>
         </span>
       </h1>
@@ -77,18 +91,6 @@ import { dict } from '../i18n/content';
         </a>
       </div>
     </div>
-    <figure class="portrait">
-      <Picture
-        src={profile}
-        alt={`${site.name}, ${site.role}`}
-        formats={['avif', 'webp']}
-        fallbackFormat="webp"
-        widths={[320, 480, 720]}
-        sizes="(max-width:760px) 44vw, 250px"
-        loading="eager"
-        fetchpriority="high"
-      />
-    </figure>
   </div>
 
   <div class="intro-body">

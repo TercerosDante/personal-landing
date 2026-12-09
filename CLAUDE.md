@@ -37,7 +37,7 @@ src/
     api/contact.ts       # on-demand POST endpoint: Resend send + Zod validation (prerender=false)
   layouts/Layout.astro   # <head>: SEO meta + Fonts API + global.css; embeds ES i18n JSON; loads client.ts
   components/            # Nav, Hero, Projects, Experience, AiDev, Education, Contact, Colophon, Footer
-                        # + Background (bg layers + grid canvas), Lightbox, Icon
+                        # + Background (bg layers), Lightbox, Icon
   data/                 # STRUCTURE only (no translatable prose) — see "Content vs structure"
   i18n/content.ts       # ALL human copy, EN + ES, typed
   scripts/
@@ -102,13 +102,21 @@ large text), `--signal-text` (darker coral for small text, AA), `--signal-strong
 solid buttons, white text AA), `--ok`/`--err` (semantic states only). Shape scale: `--r-ctl` 10px
 (buttons/inputs), `--r-card` 16px (cards/images), `--r-pill` (chips); the wordmark plate keeps 6px.
 
-**Dark mode is the default** (owner's choice, regardless of OS setting): `:root` holds the light
-tokens and `:root:not([data-theme="light"])` overrides them with the dark set, so light is opt-in. A manual
+**Palettes are configuration.** `src/data/palettes.ts` holds nine palettes (`coral` is the base in `global.css`; the others override its tokens for light and dark). Change `activePalette` there to switch; `Layout.astro` stamps `<html data-palette>` and inlines only the active one in production. In `npm run dev`, `?palette=<name>` previews any of them. Besides colors a palette may set `--chip-bg`/`--chip-ink`/`--chip-line`, `--aura`, `--grain` and the `--r-*` shape scale. Keep the contrast roles documented at the top of that file.
+
+A palette may also define `band` (tokens for the hero and section headers only) plus `--band-bg`: `sun` uses it to keep yellow to those areas. `npm run og` (`scripts/generate-og.mts`) redraws `public/og.png` in the active palette; run it after changing `activePalette`.
+
+**Contact form is one component.** `ContactForm.astro` renders in the Contact section and inside `ContactFab.astro` (fixed bottom-right: WhatsApp link + a button that opens the form in a panel; it hides while the Contact section is on screen). `client.ts` wires every `form.cform` through `initForm`, so nothing in the form is looked up by id.
+
+**Project pages.** `src/pages/projects/[slug].astro` prerenders one page per project (`/projects/khash`, `konfek`, `tsunago`, `makevi`), opened in a new tab from the home cards. Their copy lives in `src/i18n/cases.ts`, not `content.ts`, so the home does not ship it: each page passes its own Spanish entry to `Layout` through `i18nEs` (paths `case.*`, `caseUi.*`). Khash and Konfek are detailed; the client projects stay high level. Add the URL to `public/sitemap.xml` when adding a project. Screenshots are `images` in `src/data/projects.ts` (first one is the cover) with one caption each in `content.ts` (`proj.groups[g].items[i].shots`); the same gallery feeds the home card and the project page, and the viewer shows the caption. Architecture diagrams are data in `src/data/caseMedia.ts` with labels in `cases.ts` (`diagram`). Blur or leave out customer data before adding a screenshot.
+
+**Light mode is the default** (owner's choice, regardless of OS setting): `:root` holds the light
+tokens and `:root[data-theme="dark"]` overrides them with the dark set, so dark is opt-in. A manual
 choice (`#themeToggle`) is stored in `localStorage.theme` and re-applied before paint by a one-line
 inline script in `Layout.astro`. **That script's sha256 is pinned in the `vercel.json` CSP**: if you edit
 it, recompute the hash from the built HTML and update `script-src`.
 
-**Design rules in force**: body copy is Archivo; IBM Plex Mono is for metadata only (dates, tags,
+**Design rules in force**: headings are Bricolage Grotesque and body copy is Inter; JetBrains Mono is for metadata only (dates, tags,
 labels). Min text size 12px. At most 3 eyebrows on the page (hero role line, AI & Dev, Colophon), no
 numbered labels. No em/en dashes in copy (use `-`). One accent (coral).
 
@@ -126,11 +134,11 @@ Usage: `<Icon name="nestjs" size={17} />`, `<Icon name="ph:arrow-right" size={16
 - **Images** — `astro:assets` `<Picture formats={['avif','webp']} fallbackFormat="webp">`. Source
   PNGs (1.4–1.9 MB) become responsive AVIF/WebP (~60–150 KB). The lightbox reads the fallback WebP
   `<img>` src.
-- **Fonts** — Astro 6 **Fonts API** (config in `astro.config.mjs`): Archivo + IBM Plex Mono,
-  self-hosted and subset, referenced via `var(--font-archivo)` / `var(--font-mono)`. No Google
+- **Fonts** — Astro 6 **Fonts API** (config in `astro.config.mjs`): Bricolage Grotesque (headings) + Inter (body) + JetBrains Mono,
+  self-hosted and subset, referenced via `var(--font-display)` / `var(--font-body)` / `var(--font-mono)`. No Google
   Fonts CDN. The Fonts API generates metric-matched fallbacks, so the swap is not visible.
 - **Client JS** — one module, `src/scripts/client.ts`, imported once from `Layout.astro`. It owns:
-  typewriter, grid canvas (theme-aware), nav (menu + active link), reveal-on-scroll (stagger via the
+  typewriter, nav (menu + active link), reveal-on-scroll (stagger via the
   CSS `--i` property), contact form (client validation + `POST /api/contact`), lightbox, CV picker
   and the entrance (`html.ready`); it imports `theme.ts`. No scroll listeners: the portrait depth is a
   CSS scroll-driven animation. The only inline script is the theme bootstrap in `Layout.astro`.

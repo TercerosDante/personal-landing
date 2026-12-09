@@ -14,6 +14,26 @@ import { dict } from '../i18n/content';
   <button class="lb-close" id="lbClose" aria-label="Close viewer (Esc)">
     <Icon name="ph:x" size={18} />
   </button>
+  <button
+    class="lb-nav lb-prev"
+    id="lbPrev"
+    type="button"
+    aria-label={dict.lightbox.prev}
+    data-i18n-attr="aria-label:lightbox.prev"
+    hidden
+  >
+    <Icon name="ph:caret-left" size={20} />
+  </button>
+  <button
+    class="lb-nav lb-next"
+    id="lbNext"
+    type="button"
+    aria-label={dict.lightbox.next}
+    data-i18n-attr="aria-label:lightbox.next"
+    hidden
+  >
+    <Icon name="ph:caret-right" size={20} />
+  </button>
   <figure>
     <img id="lbImg" src="" alt="" /><figcaption id="lbCap"></figcaption>
   </figure>
