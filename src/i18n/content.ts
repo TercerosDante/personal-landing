@@ -114,7 +114,7 @@ export interface Content {
     invalidMessage: string;
   };
   footer: { copy: string };
-  lightbox: { hint: string };
+  lightbox: { hint: string; prev: string; next: string };
   colophon: { label: string; text: string; source: string };
 }
 
@@ -382,7 +382,11 @@ const en: Content = {
   footer: {
     copy: '© 2026 Ronald Terceros · Full-Stack Engineer',
   },
-  lightbox: { hint: 'Press Esc or click outside to close' },
+  lightbox: {
+    hint: 'Press Esc or click outside to close',
+    prev: 'Previous image',
+    next: 'Next image',
+  },
   colophon: {
     label: 'Colophon',
     text: 'This very page is built with <b>Astro</b> and <b>TypeScript</b>, a hand-rolled EN/ES i18n layer and a <b>zero-dependency client bundle</b>. Static pages, one serverless endpoint, open source.',
@@ -655,7 +659,11 @@ const es: Content = {
   footer: {
     copy: '© 2026 Ronald Terceros · Ingeniero Full-Stack',
   },
-  lightbox: { hint: 'Pulsa Esc o haz clic fuera para cerrar' },
+  lightbox: {
+    hint: 'Pulsa Esc o haz clic fuera para cerrar',
+    prev: 'Imagen anterior',
+    next: 'Imagen siguiente',
+  },
   colophon: {
     label: 'Colofón',
     text: 'Esta página está hecha con <b>Astro</b> y <b>TypeScript</b>, una capa i18n EN/ES propia y un <b>bundle de cliente sin dependencias</b>. Páginas estáticas, un endpoint serverless, open source.',

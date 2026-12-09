@@ -11,8 +11,8 @@ import makevi from '../assets/makevi.png';
 import type { Tag } from './experience';
 
 export interface Project {
-  /** Project screenshot. */
-  image: ImageMetadata;
+  /** Project screenshots, in gallery order. The first one is the cover. */
+  images: ImageMetadata[];
   tags: Tag[];
   /** Empty = no live link (placeholder / NDA-safe). */
   link: string;
@@ -36,7 +36,7 @@ export const projectGroups: ProjectGroup[] = [
     kind: 'independent',
     items: [
       {
-        image: pos,
+        images: [pos],
         tags: [
           { label: 'NestJS' },
           { label: 'PostgreSQL' },
@@ -57,7 +57,7 @@ export const projectGroups: ProjectGroup[] = [
         repo: 'walkthrough',
       },
       {
-        image: homs,
+        images: [homs],
         tags: [
           { label: 'NestJS' },
           { label: 'PostgreSQL' },
@@ -82,7 +82,7 @@ export const projectGroups: ProjectGroup[] = [
     kind: 'team',
     items: [
       {
-        image: tsunago,
+        images: [tsunago],
         tags: [
           { label: 'NestJS' },
           { label: 'TypeScript' },
@@ -98,7 +98,7 @@ export const projectGroups: ProjectGroup[] = [
         repo: 'private',
       },
       {
-        image: makevi,
+        images: [makevi],
         tags: [
           { label: 'NestJS 11' },
           { label: 'Prisma 6' },

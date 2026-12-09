@@ -309,10 +309,29 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lbCap = document.getElementById('lbCap');
   const lbClose = document.getElementById('lbClose');
   if (!lb || !lbImg) return;
-  const open = (src: string, alt: string) => {
-    lbImg.src = src;
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+  let shots: string[] = [];
+  let at = 0;
+  let cover: HTMLImageElement | null = null;
+  const show = (i: number) => {
+    at = (i + shots.length) % shots.length;
+    const alt = cover?.getAttribute('alt') || '';
+    lbImg.src = shots[at];
     lbImg.alt = alt;
-    if (lbCap) lbCap.textContent = alt.replace(/,.*$/, '');
+    const many = shots.length > 1;
+    if (lbCap)
+      lbCap.textContent =
+        alt.replace(/,.*$/, '') + (many ? `  ${at + 1} / ${shots.length}` : '');
+    if (lbPrev) lbPrev.hidden = !many;
+    if (lbNext) lbNext.hidden = !many;
+  };
+  const open = (media: HTMLElement, i: number) => {
+    shots = Array.from(media.querySelectorAll<HTMLElement>('[data-shot]')).map(
+      (el) => el.dataset.shot || '',
+    );
+    cover = media.querySelector('.proj-thumb img');
+    show(i);
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   };
@@ -320,19 +339,35 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     lb.classList.remove('open');
     document.body.style.overflow = '';
   };
-  document.querySelectorAll<HTMLElement>('.proj-thumb').forEach((t) => {
-    const im = t.querySelector('img');
-    if (im)
-      t.addEventListener('click', () =>
-        open(im.getAttribute('src') || '', im.getAttribute('alt') || ''),
-      );
+  document.querySelectorAll<HTMLElement>('.proj-media').forEach((media) => {
+    media.querySelectorAll<HTMLElement>('.proj-thumb,.shot').forEach((el) =>
+      el.addEventListener('click', () => {
+        const all = Array.from(media.querySelectorAll('[data-shot]'));
+        open(media, Math.max(0, all.indexOf(el)));
+      }),
+    );
   });
   lbClose?.addEventListener('click', close);
+  lbPrev?.addEventListener('click', () => show(at - 1));
+  lbNext?.addEventListener('click', () => show(at + 1));
   lb.addEventListener('click', (e) => {
-    if (e.target !== lbImg) close();
+    const el = e.target as HTMLElement;
+    if (el !== lbImg && !el.closest('.lb-nav')) close();
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lb.classList.contains('open')) close();
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (shots.length > 1 && e.key === 'ArrowLeft') show(at - 1);
+    else if (shots.length > 1 && e.key === 'ArrowRight') show(at + 1);
+  });
+  // Swipe between screenshots on touch screens.
+  let x0: number | null = null;
+  lbImg.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+  lbImg.addEventListener('pointerup', (e) => {
+    if (x0 === null || shots.length < 2) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
   });
 })();
 
