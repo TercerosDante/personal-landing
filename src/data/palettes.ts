@@ -24,6 +24,11 @@ export interface Palette {
   label: string;
   light: Tokens;
   dark: Tokens;
+  /**
+   * Optional tokens for the hero and section headers only, in light mode.
+   * Pair it with `band-bg` in `light` to paint a color band behind them.
+   */
+  band?: Tokens;
 }
 
 /** Flat background: no paper gradient, grain or corner glow. */
@@ -91,30 +96,43 @@ export const palettes = {
 
   sun: {
     label: 'Full yellow with black',
+    // Yellow is kept to the hero and the section headers (the band); the rest
+    // of the page is a warm white so long reads stay comfortable.
     light: {
-      ...flat('#ffd84d'),
-      paper2: '#f5c93a',
-      card: '#fffdf5',
+      ...flat('#fffdf7'),
+      paper2: '#f7f2e1',
+      card: '#ffffff',
       field: '#ffffff',
       ink: '#17150c',
       'ink-soft': '#3a3519',
+      muted: '#5d5738',
+      faint: '#bdb48f',
+      line: 'rgba(23,21,12,.12)',
+      line2: 'rgba(23,21,12,.24)',
+      signal: '#b98900',
+      'signal-text': '#7a5600',
+      'signal-strong': '#17150c',
+      'on-signal': '#ffd84d',
+      'signal-soft': 'rgba(255,216,77,.3)',
+      'tone-bg': '#17150c',
+      'tone-fg': '#ffd84d',
+      shadow: '60,45,0',
+      'band-bg': '#ffd84d',
+      'sec-rule': 'transparent',
+      'sec-pt': '0px',
+      'head-pt': 'clamp(36px,5vw,60px)',
+      'head-pb': 'clamp(22px,3vw,34px)',
+    },
+    band: {
+      ink: '#17150c',
+      'ink-soft': '#3a3519',
       muted: '#4f4820',
-      faint: '#b89a2e',
       line: 'rgba(23,21,12,.14)',
       line2: 'rgba(23,21,12,.3)',
       signal: '#17150c',
       'signal-text': '#5c3d00',
-      'signal-strong': '#17150c',
-      'on-signal': '#ffd84d',
       'signal-soft': 'rgba(23,21,12,.08)',
-      'tone-bg': '#17150c',
-      'tone-fg': '#ffd84d',
-      ok: '#1f5a42',
-      err: '#8f2f2b',
-      shadow: '60,45,0',
-      'chip-bg': 'rgba(255,255,255,.55)',
-      'chip-ink': '#3a3519',
-      'chip-line': 'transparent',
+      card: '#fffdf5',
     },
     dark: {
       ...flat('#15140f'),
@@ -134,12 +152,12 @@ export const palettes = {
       'signal-soft': 'rgba(255,216,77,.12)',
       'tone-bg': '#ffd84d',
       'tone-fg': '#17150c',
-      ok: '#6cc79f',
-      err: '#ec8a84',
       shadow: '0,0,0',
-      'chip-bg': 'transparent',
-      'chip-ink': '#cfcab4',
-      'chip-line': 'rgba(246,243,228,.14)',
+      'band-bg': 'transparent',
+      'sec-rule': 'var(--line)',
+      'sec-pt': 'clamp(56px,7vw,92px)',
+      'head-pt': '0px',
+      'head-pb': '0px',
     },
   },
 
@@ -447,6 +465,9 @@ export function paletteCss(name: PaletteName): string {
   const sel = `html:root[data-palette="${name}"]`;
   return (
     (Object.keys(p.light).length ? `${sel}{${decl(p.light)}}` : '') +
+    (p.band
+      ? `${sel}:not([data-theme="dark"]) :is(.intro,.sec-head){${decl(p.band)}}`
+      : '') +
     (Object.keys(p.dark).length
       ? `${sel}[data-theme="dark"]{${decl(p.dark)}}`
       : '')

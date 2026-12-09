@@ -1,0 +1,101 @@
+---
+// The contact form. Used by the Contact section and by the floating widget
+// (ContactFab), so every id is prefixed with `id` to keep both instances
+// unique. Behaviour lives in src/scripts/client.ts (`initForm`).
+import Icon from './Icon.astro';
+import { dict } from '../i18n/content';
+
+interface Props {
+  /** Id prefix, unique per instance. */
+  id: string;
+  class?: string;
+  /** Tighter layout without the helper note (floating widget). */
+  compact?: boolean;
+}
+
+const { id, class: cls, compact = false } = Astro.props;
+const t = dict.contact;
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<form class:list={['cform', compact && 'is-compact', cls]} novalidate>
+  <div class="field">
+    <label for={`${id}-name`} data-i18n="contact.name">{t.name}</label>
+    <input
+      id={`${id}-name`}
+      name="name"
+      type="text"
+      required
+      maxlength="100"
+      autocomplete="name"
+      aria-describedby={`${id}-name-err`}
+      placeholder={t.namePh}
+      data-i18n-attr="placeholder:contact.namePh"
+    />
+    <span class="field-err" id={`${id}-name-err`} data-err="name" role="alert"
+    ></span>
+  </div>
+  <div class="field">
+    <label for={`${id}-email`} data-i18n="contact.email">{t.email}</label>
+    <input
+      id={`${id}-email`}
+      name="email"
+      type="email"
+      required
+      maxlength="255"
+      autocomplete="email"
+      aria-describedby={`${id}-email-err`}
+      placeholder={t.emailPh}
+      data-i18n-attr="placeholder:contact.emailPh"
+    />
+    <span class="field-err" id={`${id}-email-err`} data-err="email" role="alert"
+    ></span>
+  </div>
+  <div class="field">
+    <label for={`${id}-msg`} data-i18n="contact.message">{t.message}</label>
+    <textarea
+      id={`${id}-msg`}
+      name="message"
+      rows={compact ? 3 : 5}
+      required
+      maxlength="3000"
+      aria-describedby={`${id}-msg-err`}
+      placeholder={t.msgPh}
+      data-i18n-attr="placeholder:contact.msgPh"></textarea>
+    <span class="field-err" id={`${id}-msg-err`} data-err="message" role="alert"
+    ></span>
+  </div>
+  {/* Honeypot: hidden from people, tempting to bots. */}
+  <div class="hp" aria-hidden="true">
+    <label for={`${id}-website`}>Website</label>
+    <input
+      id={`${id}-website`}
+      name="website"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+    />
+  </div>
+  {turnstileKey && <div class="ts-widget" data-sitekey={turnstileKey} />}
+  <div class="cform-foot">
+    <button class="btn solid cform-send" type="submit">
+      <span data-i18n="contact.send">{t.send}</span>
+      <Icon name="ph:paper-plane-tilt" size={16} />
+    </button>
+    {
+      !compact && (
+        <span class="cform-note" data-i18n="contact.note">
+          {t.note}
+        </span>
+      )
+    }
+  </div>
+  <p class="cform-status" role="status" aria-live="polite">
+    <span class="cform-status-ico" aria-hidden="true">
+      <span class="st-dot"></span>
+      <Icon name="ph:check-circle" size={18} class="st-ok" />
+      <Icon name="ph:warning-circle" size={18} class="st-err" />
+    </span>
+    <span class="cform-status-text"></span>
+  </p>
+</form>

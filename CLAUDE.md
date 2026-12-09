@@ -104,6 +104,10 @@ solid buttons, white text AA), `--ok`/`--err` (semantic states only). Shape scal
 
 **Palettes are configuration.** `src/data/palettes.ts` holds nine palettes (`coral` is the base in `global.css`; the others override its tokens for light and dark). Change `activePalette` there to switch; `Layout.astro` stamps `<html data-palette>` and inlines only the active one in production. In `npm run dev`, `?palette=<name>` previews any of them. Besides colors a palette may set `--chip-bg`/`--chip-ink`/`--chip-line`, `--aura`, `--grain` and the `--r-*` shape scale. Keep the contrast roles documented at the top of that file.
 
+A palette may also define `band` (tokens for the hero and section headers only) plus `--band-bg`: `sun` uses it to keep yellow to those areas. `npm run og` (`scripts/generate-og.mts`) redraws `public/og.png` in the active palette; run it after changing `activePalette`.
+
+**Contact form is one component.** `ContactForm.astro` renders in the Contact section and inside `ContactFab.astro` (fixed bottom-right: WhatsApp link + a button that opens the form in a panel; it hides while the Contact section is on screen). `client.ts` wires every `form.cform` through `initForm`, so nothing in the form is looked up by id.
+
 **Light mode is the default** (owner's choice, regardless of OS setting): `:root` holds the light
 tokens and `:root[data-theme="dark"]` overrides them with the dark set, so dark is opt-in. A manual
 choice (`#themeToggle`) is stored in `localStorage.theme` and re-applied before paint by a one-line

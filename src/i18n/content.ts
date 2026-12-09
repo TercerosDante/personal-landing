@@ -112,6 +112,10 @@ export interface Content {
     invalidName: string;
     invalidEmail: string;
     invalidMessage: string;
+    /** Floating widget labels. */
+    fabOpen: string;
+    fabClose: string;
+    fabWhatsapp: string;
   };
   footer: { copy: string };
   lightbox: { hint: string; prev: string; next: string };
@@ -378,6 +382,9 @@ const en: Content = {
     invalidName: 'Please enter your name (at least 2 characters).',
     invalidEmail: 'Please enter a valid email address.',
     invalidMessage: 'Please add a short message (at least 10 characters).',
+    fabOpen: 'Send a message',
+    fabClose: 'Close',
+    fabWhatsapp: 'Chat on WhatsApp',
   },
   footer: {
     copy: '© 2026 Ronald Terceros - Full-Stack Engineer',
@@ -655,6 +662,9 @@ const es: Content = {
     invalidName: 'Ingresa tu nombre (al menos 2 caracteres).',
     invalidEmail: 'Ingresa un correo electrónico válido.',
     invalidMessage: 'Escribe un mensaje breve (al menos 10 caracteres).',
+    fabOpen: 'Enviar un mensaje',
+    fabClose: 'Cerrar',
+    fabWhatsapp: 'Escribir por WhatsApp',
   },
   footer: {
     copy: '© 2026 Ronald Terceros - Ingeniero Full-Stack',

@@ -127,24 +127,44 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 
 /* ============================== CONTACT FORM (validate · POST · /api/contact) ============================== */
-(() => {
-  const f = document.getElementById('cform') as HTMLFormElement | null;
-  if (!f) return;
+// Every `form.cform` on the page (Contact section + floating widget) gets the
+// same behaviour; nothing is looked up by id so instances stay independent.
+document.querySelectorAll<HTMLFormElement>('form.cform').forEach(initForm);
+
+// Turnstile's script is loaded once and shared by every form.
+const tsQueue: Array<() => void> = [];
+let tsRequested = false;
+function withTurnstile(cb: () => void): void {
+  if (window.turnstile) return cb();
+  tsQueue.push(cb);
+  if (tsRequested) return;
+  tsRequested = true;
+  window.onTurnstileLoad = () => tsQueue.splice(0).forEach((fn) => fn());
+  const s = document.createElement('script');
+  s.src =
+    'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+  s.async = true;
+  s.defer = true;
+  document.head.appendChild(s);
+}
+
+function initForm(f: HTMLFormElement): void {
   const btn = f.querySelector<HTMLButtonElement>('.cform-send');
-  const statusEl = document.getElementById('cformStatus');
-  const hp = f.querySelector<HTMLInputElement>('#cf-website');
+  const statusEl = f.querySelector<HTMLElement>('.cform-status');
+  const hp = f.querySelector<HTMLInputElement>('[name="website"]');
 
   // Turnstile (optional, lazy). The widget element only exists when a site key
   // is configured, so without keys this is a no-op and the form is unaffected.
-  const tsEl = f.querySelector<HTMLElement>('#ts-widget');
+  const tsEl = f.querySelector<HTMLElement>('.ts-widget');
   const tsKey = tsEl?.dataset.sitekey;
   let tsToken = '';
+  let tsId: string | undefined;
   let tsLoaded = false;
   const loadTurnstile = (): void => {
     if (!tsEl || !tsKey || tsLoaded) return;
     tsLoaded = true;
-    window.onTurnstileLoad = () => {
-      window.turnstile?.render(tsEl, {
+    withTurnstile(() => {
+      tsId = window.turnstile?.render(tsEl, {
         sitekey: tsKey,
         appearance: 'interaction-only',
         theme: 'auto',
@@ -158,27 +178,21 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           tsToken = '';
         },
       });
-    };
-    const s = document.createElement('script');
-    s.src =
-      'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
-    s.async = true;
-    s.defer = true;
-    document.head.appendChild(s);
+    });
   };
   // Load the widget on first interaction so it stays off the initial page load.
   if (tsEl) f.addEventListener('focusin', loadTurnstile, { once: true });
 
   type Key = 'name' | 'email' | 'message';
   const fields: Record<Key, HTMLInputElement | HTMLTextAreaElement | null> = {
-    name: f.querySelector('#cf-name'),
-    email: f.querySelector('#cf-email'),
-    message: f.querySelector('#cf-msg'),
+    name: f.querySelector('[name="name"]'),
+    email: f.querySelector('[name="email"]'),
+    message: f.querySelector('[name="message"]'),
   };
   const errEls: Record<Key, HTMLElement | null> = {
-    name: document.getElementById('cf-name-err'),
-    email: document.getElementById('cf-email-err'),
-    message: document.getElementById('cf-msg-err'),
+    name: f.querySelector('[data-err="name"]'),
+    email: f.querySelector('[data-err="email"]'),
+    message: f.querySelector('[data-err="message"]'),
   };
 
   // Rules mirror the Zod schema in src/pages/api/contact.ts (kept in sync by
@@ -289,7 +303,7 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // A used or expired Turnstile token can't be replayed; reset for a clean
       // retry either way.
       tsToken = '';
-      window.turnstile?.reset?.();
+      if (tsId) window.turnstile?.reset?.(tsId);
     } catch {
       // No response at all (offline, DNS, CORS): a connection problem.
       statusKind = 'error';
@@ -300,6 +314,41 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       renderStatus();
     }
   });
+}
+
+/* ============================== FLOATING CONTACT WIDGET ============================== */
+(() => {
+  const fab = document.getElementById('fab');
+  const panel = document.getElementById('fabPanel');
+  const toggle = document.getElementById('fabToggle');
+  if (!fab || !panel || !toggle) return;
+  const setOpen = (open: boolean, focus = true): void => {
+    panel.hidden = !open;
+    fab.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!focus) return;
+    if (open) panel.querySelector<HTMLInputElement>('[name="name"]')?.focus();
+    else toggle.focus();
+  };
+  toggle.addEventListener('click', () =>
+    setOpen(!fab.classList.contains('open')),
+  );
+  document
+    .getElementById('fabClose')
+    ?.addEventListener('click', () => setOpen(false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) setOpen(false);
+  });
+  // The Contact section has the same form and links: step aside while it shows.
+  const contact = document.getElementById('contact');
+  if (contact)
+    new IntersectionObserver(
+      ([entry]) => {
+        fab.classList.toggle('away', entry.isIntersecting);
+        if (entry.isIntersecting && !panel.hidden) setOpen(false, false);
+      },
+      { threshold: 0.25 },
+    ).observe(contact);
 })();
 
 /* ============================== IMAGE LIGHTBOX ============================== */

@@ -14,7 +14,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "astro": "astro"
+    "astro": "astro",
+    "og": "node --experimental-strip-types scripts/generate-og.mts"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.4",
