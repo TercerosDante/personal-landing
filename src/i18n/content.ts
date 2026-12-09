@@ -52,7 +52,7 @@ export interface Content {
     title: string;
     sub: string;
     view: string;
-    /** `<summary>` label for the expandable technical details. */
+    /** Label of the link to the project page (`/projects/<slug>`). */
     techDetails: string;
     /** Repo label. Own/freelance repos link to contact; client repos are static. */
     privateRepo: string;
@@ -67,10 +67,6 @@ export interface Content {
         alt?: string;
         /** Short visible summary (max 25 words). */
         summary: string;
-        /** Full product description, one entry per paragraph (inside the details disclosure). */
-        product: string[];
-        /** Technical deep-dive (collapsed in a <details>). */
-        tech: string;
       }[];
     }[];
   };
@@ -259,7 +255,7 @@ const en: Content = {
     title: 'Featured projects',
     sub: 'Side projects I shipped solo, and products co-developed with teams for international clients, all running in production.',
     view: 'Live App',
-    techDetails: 'Details & tech',
+    techDetails: "How it's built",
     privateRepo: 'Private repo',
     groups: [
       {
@@ -273,10 +269,6 @@ const en: Content = {
             alt: 'Khash, Multi-Tenant ERP / POS for Restaurants, interface preview',
             summary:
               'Restaurant ERP and POS that runs orders, inventory, cash and end-of-day closing across locations, with apps for web, Android and Windows.',
-            product: [
-              'Multi-tenant SaaS ERP and POS for restaurants and small businesses that unifies daily operations in a single platform from product setup to payments and end-of-day closing. Menu items can be created from photos or a ready catalog and adjusted quickly to fit each business. The system is modular, supports multiple locations, and lets you enable only the features you need. It covers orders, inventory, and cash register management in real time, with simple reports to understand performance at a glance.',
-            ],
-            tech: 'Multi-tenant backend in NestJS, TypeScript, PostgreSQL and Prisma with tenant isolation and role-based access across multiple branches. Tenant and branch context is validated on every request against database memberships. A modular system lets each business turn on the capabilities it needs (point of sale, inventory, cash, recipes, kitchen workflows) from one shared platform, with domain-driven design keeping the business logic maintainable as modules grow. The cross-platform POS runs on desktop and touch devices from a single React codebase (Vite, Ant Design, Zustand), packaged as native Android (Capacitor) and Windows (Electron) apps with thermal receipt printer support. Sign-in runs on Clerk with Google authentication, team invitations and signature-verified webhooks. CI builds, signs and publishes the Windows installer and Android APK, with over-the-air updates and desktop auto-update. pnpm and Turborepo monorepo with shared Zod contracts, ~1,500 tests including e2e against PostgreSQL, GitHub Actions CI/CD, and Docker and Traefik on a VPS. AI-assisted development was used under direct supervision to speed up delivery.',
           },
           {
             title: 'Konfek - Multi-Tenant ERP for Textile Manufacturing',
@@ -285,11 +277,6 @@ const en: Content = {
             alt: 'Konfek, Multi-Tenant ERP for Textile Manufacturing, interface preview',
             summary:
               'Textile ERP that manages the whole order workflow, from intake to finished order, with stage tracking, custom size groups and built-in reports.',
-            product: [
-              'Multi-tenant SaaS ERP for textile manufacturers that centralizes the entire order workflow in one place from the first photo of a garment to the finished order. Instead of entering details manually, you take a photo of the garment matrix and the system reads it automatically, generating the data for review. All images are stored in the cloud, and orders are shown as a visual gallery, making them easy to find even at scale. It adapts to each workshop with custom size groups, batch processing, and stage tracking, plus built-in reports to monitor business performance.',
-              'Konfek ships as a complete product: a landing page (konfek.com), an admin console (admin.konfek.com) and the app itself (app.konfek.com), with self-serve signup and a 45-day free trial.',
-            ],
-            tech: 'Multi-tenant SaaS backend in NestJS, TypeScript, PostgreSQL and Prisma, with tenant isolation in two layers: a fail-closed Prisma middleware that scopes every query, and row-level security (RLS) on a Neon Postgres database, with AsyncLocalStorage (ALS) carrying per-request tenant context. A provider-agnostic vision OCR pipeline (Gemini / OpenAI) reads photos of handwritten size lists, and its output is validated with Zod before users see it. A Go Windows service pushes attendance events from Hikvision biometric terminals to a signed webhook. Deny-by-default access control and workflows across the textile domain: products, variants, production attributes, pricing structures and order states. The React frontend (Vite, Ant Design, TanStack Query, React Hook Form) installs as a PWA and streamlines order management, image handling and document generation, with drag-and-drop order building (dnd-kit), Cloudinary uploads and Word/Excel export. ~2,200 API tests (unit and e2e) and CI-gated deploys with GitHub Actions, Docker and Traefik on a VPS (Contabo).',
           },
         ],
       },
@@ -304,10 +291,6 @@ const en: Content = {
             alt: 'TsunaGo, Assisted Transportation App, interface preview',
             summary:
               'Assisted transportation app that matches patients and older adults with drivers based on care needs, from booking to payment.',
-            product: [
-              'TsunaGo is a mobile-first web platform that connects people who need assisted transportation such as patients or older adults with nearby drivers who can provide the required support. Users request a ride, define the level of assistance needed, and are matched with a suitable driver. The full process from booking to payment happens inside the app. Matching is based on care needs rather than only location, ensuring better trip fit. Users can schedule rides, view history, and rate drivers, while drivers manage availability and earnings.',
-            ],
-            tech: 'NestJS, TypeScript and PostgreSQL (Prisma) backend with JWT authentication and role-based access for drivers, passengers and admins. Reliable Stripe payment processing with webhook handling, automated retries and transaction-consistency safeguards. Background automation for the ride lifecycle, reminders and notifications, plus AWS (S3, SES) and Google Maps integrations. CI/CD on GitHub Actions with containerized deployments on AWS EC2 using Docker and Traefik.',
           },
           {
             title: 'Makevi - SaaS for Shopee Store Management',
@@ -316,10 +299,6 @@ const en: Content = {
             alt: 'Makevi, SaaS for Shopee Store Management, interface preview',
             summary:
               'Shopee store management in one place: listings, inventory, orders and sales analytics, with less manual work.',
-            product: [
-              'Makevi is a platform that simplifies Shopee store management by bringing all core operations into one place. It centralizes product listings, inventory, order processing, and sales analytics in a single system, reducing manual work and improving operational efficiency.',
-            ],
-            tech: 'Multi-tenant SaaS in NestJS, TypeScript, PostgreSQL and Prisma. Stripe subscriptions, Shopee marketplace synchronization and AWS for billing, e-commerce and customer communications. Background workflows for data synchronization and billing automation, with input validation, structured logging, API documentation, health monitoring and automated testing. Multi-stage Dockerfile shipped to AWS ECR/ECS through GitHub Actions. Frontend features in Next.js and React.',
           },
         ],
       },
@@ -538,7 +517,7 @@ const es: Content = {
     title: 'Proyectos destacados',
     sub: 'Proyectos personales que desarrollé solo, y productos co-desarrollados con equipos para clientes internacionales, todos en producción.',
     view: 'App en vivo',
-    techDetails: 'Detalles y tecnología',
+    techDetails: 'Cómo está hecho',
     privateRepo: 'Repo privado',
     groups: [
       {
@@ -552,10 +531,6 @@ const es: Content = {
             alt: 'Khash, ERP / POS Multi-Tenant para Restaurantes, vista previa de la interfaz',
             summary:
               'ERP y POS para restaurantes que gestiona pedidos, inventario, caja y cierre diario en varias sucursales, con apps para web, Android y Windows.',
-            product: [
-              'ERP y POS SaaS multi-tenant para restaurantes y pequeños negocios que unifica todas las operaciones diarias en una sola plataforma, desde la creación de productos hasta los pagos y el cierre de caja. Los productos del menú se pueden crear a partir de fotos o desde un catálogo base, y ajustarlos rápidamente según cada negocio. El sistema es modular, soporta múltiples sucursales y permite activar solo las funciones necesarias. Cubre pedidos, inventario y gestión de caja en tiempo real, con reportes simples para entender el desempeño del negocio.',
-            ],
-            tech: 'Backend multi-tenant en NestJS, TypeScript, PostgreSQL y Prisma con aislamiento por tenant y acceso por roles en varias sucursales. El contexto de tenant y sucursal se valida en cada request contra las membresías en base de datos. Un sistema modular permite a cada negocio activar las capacidades que necesita (punto de venta, inventario, caja, recetas, flujos de cocina) desde una sola plataforma compartida, con diseño orientado al dominio que mantiene la lógica de negocio mantenible a medida que crecen los módulos. El POS multiplataforma corre en escritorio y dispositivos táctiles desde una sola base de código React (Vite, Ant Design, Zustand), empaquetado como apps nativas para Android (Capacitor) y Windows (Electron) con soporte para impresoras térmicas de tickets. El inicio de sesión usa Clerk con autenticación de Google, invitaciones de equipo y webhooks con firma verificada. CI compila, firma y publica el instalador de Windows y el APK de Android, con actualizaciones OTA y auto-actualización de escritorio. Monorepo pnpm y Turborepo con contratos Zod compartidos, ~1.500 tests incluidos e2e contra PostgreSQL, CI/CD en GitHub Actions, y Docker y Traefik en un VPS. Usé desarrollo asistido por IA bajo supervisión directa para acelerar la entrega.',
           },
           {
             title: 'Konfek - ERP Multi-Tenant para Manufactura Textil',
@@ -564,11 +539,6 @@ const es: Content = {
             alt: 'Konfek, ERP Multi-Tenant para Manufactura Textil, vista previa de la interfaz',
             summary:
               'ERP textil que gestiona el flujo de pedidos, del ingreso al pedido terminado, con seguimiento por etapas, grupos de tallas y reportes.',
-            product: [
-              'ERP SaaS multi-tenant para fabricantes textiles que centraliza todo el flujo de pedidos en un solo lugar, desde la primera foto de una prenda hasta el pedido final. En lugar de ingresar los datos manualmente, se toma una foto de la matriz de la prenda y el sistema la interpreta automáticamente, generando la información para revisión. Todas las imágenes se almacenan en la nube y los pedidos se muestran como una galería visual, lo que facilita encontrarlos incluso cuando hay muchos. Se adapta a cada taller con grupos de tallas personalizados, procesamiento por lotes y seguimiento por etapas, además de reportes integrados para monitorear el negocio.',
-              'Konfek se ofrece como un producto completo: landing page (konfek.com), consola de administración (admin.konfek.com) y la aplicación en sí (app.konfek.com), con registro autoservicio y 45 días de prueba gratuita.',
-            ],
-            tech: 'Backend SaaS multi-tenant en NestJS, TypeScript, PostgreSQL y Prisma, con aislamiento por tenant en dos capas: un middleware de Prisma fail-closed que filtra cada query, y seguridad a nivel de fila (RLS) sobre una base de datos Postgres en Neon, con AsyncLocalStorage (ALS) para el contexto de tenant por request. Un pipeline de OCR con visión independiente del proveedor (Gemini / OpenAI) lee fotos de listas de tallas escritas a mano, y su salida se valida con Zod antes de mostrarse. Un servicio de Windows en Go envía los eventos de asistencia de terminales biométricos Hikvision a un webhook firmado. Control de accesos que deniega por defecto y flujos en todo el dominio textil: productos, variantes, atributos de producción, estructuras de precio y estados de pedido. El frontend en React (Vite, Ant Design, TanStack Query, React Hook Form) se instala como PWA y agiliza la gestión de pedidos, el manejo de imágenes y la generación de documentos, con construcción de pedidos por arrastrar y soltar (dnd-kit), subidas a Cloudinary y exportación a Word/Excel. ~2.200 tests de API (unitarios y e2e) y despliegues condicionados por CI con GitHub Actions, Docker y Traefik en un VPS (Contabo).',
           },
         ],
       },
@@ -583,10 +553,6 @@ const es: Content = {
             alt: 'TsunaGo, App de Transporte Asistido, vista previa de la interfaz',
             summary:
               'App de transporte asistido que conecta a pacientes y adultos mayores con conductores según sus necesidades de apoyo, desde la reserva hasta el pago.',
-            product: [
-              'TsunaGo es una plataforma web mobile-first que conecta a personas que necesitan transporte asistido, como pacientes o adultos mayores, con conductores cercanos que pueden brindar ese apoyo. Los usuarios solicitan un viaje, definen el nivel de asistencia requerido y son asignados a un conductor adecuado. Todo el proceso, desde la reserva hasta el pago, se realiza dentro de la app. La asignación se basa en las necesidades de cuidado y no solo en la ubicación, asegurando una mejor experiencia. Los usuarios pueden programar viajes, ver historial y calificar conductores, mientras los conductores gestionan su disponibilidad e ingresos.',
-            ],
-            tech: 'Backend en NestJS, TypeScript y PostgreSQL (Prisma) con autenticación JWT y acceso por roles para conductores, pasajeros y administradores. Procesamiento de pagos confiable con Stripe (manejo de webhooks, reintentos automáticos y resguardos de consistencia transaccional). Automatización en segundo plano para el ciclo de vida del viaje, recordatorios y notificaciones, más integraciones con AWS (S3, SES) y Google Maps. CI/CD en GitHub Actions con despliegues en contenedores en AWS EC2 usando Docker y Traefik.',
           },
           {
             title: 'Makevi - SaaS para Gestión de Tiendas Shopee',
@@ -595,10 +561,6 @@ const es: Content = {
             alt: 'Makevi, SaaS para Gestión de Tiendas Shopee, vista previa de la interfaz',
             summary:
               'Gestión de tiendas Shopee en un solo lugar: publicaciones, inventario, pedidos y analítica de ventas, con menos trabajo manual.',
-            product: [
-              'Makevi es una plataforma que simplifica la gestión de tiendas en Shopee al centralizar todas las operaciones principales en un solo lugar. Reúne productos, inventario, pedidos y análisis de ventas en un sistema unificado, reduciendo el trabajo manual y mejorando la eficiencia operativa.',
-            ],
-            tech: 'SaaS multi-tenant en NestJS, TypeScript, PostgreSQL y Prisma. Suscripciones de Stripe, sincronización con el marketplace de Shopee y AWS para facturación, e-commerce y comunicaciones con clientes. Flujos en segundo plano para sincronización de datos y automatización de facturación, con validación de entradas, logging estructurado, documentación de API, monitoreo de salud y pruebas automatizadas. Dockerfile multi-etapa publicado a AWS ECR/ECS con GitHub Actions. Funcionalidades de frontend en Next.js y React.',
           },
         ],
       },

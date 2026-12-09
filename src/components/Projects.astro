@@ -113,69 +113,66 @@ const MAX_THUMBS = 3;
                       ))}
                     </div>
                     <div class="proj-body">
-                      <div class="proj-meta">
+                      <div class="p-top">
                         <p class="p-year" data-i18n={`${base}.year`}>
                           {item.year}
                         </p>
-                        <h3 class="p-title" data-i18n={`${base}.title`}>
-                          {item.title}
-                        </h3>
                         {live && (
-                          <div class="p-badges">
-                            <span class="live">
-                              <span data-i18n={`${base}.live`}>{live}</span>
-                            </span>
-                          </div>
-                        )}
-                        {(p.link || p.repo) && (
-                          <div class="p-links">
-                            {p.link && (
-                              <a
-                                class="btn view"
-                                href={p.link}
-                                target="_blank"
-                                rel="noopener"
-                              >
-                                <span data-i18n="proj.view">{t.view}</span>
-                                <Icon name="ph:arrow-up-right" size={15} />
-                              </a>
-                            )}
-                            {p.repo === 'walkthrough' && (
-                              <a class="repo" href="#contact">
-                                <Icon name="ph:github-logo" size={15} />
-                                <span data-i18n="proj.privateRepo">
-                                  {t.privateRepo}
-                                </span>
-                              </a>
-                            )}
-                            {p.repo === 'private' && (
-                              <span class="repo is-locked">
-                                <Icon name="ph:lock-simple" size={15} />
-                                <span data-i18n="proj.privateRepo">
-                                  {t.privateRepo}
-                                </span>
-                              </span>
-                            )}
-                          </div>
+                          <span class="live" data-i18n={`${base}.live`}>
+                            {live}
+                          </span>
                         )}
                       </div>
-                      <div class="proj-text">
-                        <p class="p-summary" data-i18n={`${base}.summary`}>
-                          {item.summary}
-                        </p>
-                        <details class="p-tech">
-                          <summary data-i18n="proj.techDetails">
+                      <h3 class="p-title" data-i18n={`${base}.title`}>
+                        {item.title}
+                      </h3>
+                      <p class="p-summary" data-i18n={`${base}.summary`}>
+                        {item.summary}
+                      </p>
+                      <ul class="chips p-stack">
+                        {p.stack.map((s) => (
+                          <li>{s}</li>
+                        ))}
+                      </ul>
+                      <div class="p-links">
+                        {p.link && (
+                          <a
+                            class="btn view"
+                            href={p.link}
+                            target="_blank"
+                            rel="noopener"
+                          >
+                            <span data-i18n="proj.view">{t.view}</span>
+                            <Icon name="ph:arrow-up-right" size={14} />
+                          </a>
+                        )}
+                        <a
+                          class="btn p-case"
+                          href={`/projects/${p.slug}`}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          <span data-i18n="proj.techDetails">
                             {t.techDetails}
-                          </summary>
-                          <div class="p-product">
-                            {item.product.map((par, pi) => (
-                              <p data-i18n={`${base}.product.${pi}`}>{par}</p>
-                            ))}
-                          </div>
-                          <p class="p-tech-body" data-i18n={`${base}.tech`}>
-                            {item.tech}
-                          </p>
-                        </details>
+                          </span>
+                          <Icon name="ph:arrow-up-right" size={14} />
+                        </a>
+                        {p.repo === 'walkthrough' && (
+                          <a class="repo" href="#contact">
+                            <Icon name="ph:github-logo" size={14} />
+                            <span data-i18n="proj.privateRepo">
+                              {t.privateRepo}
+                            </span>
+                          </a>
+                        )}
+                        {p.repo === 'private' && (
+                          <span class="repo is-locked">
+                            <Icon name="ph:lock-simple" size={14} />
+                            <span data-i18n="proj.privateRepo">
+                              {t.privateRepo}
+                            </span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </article>

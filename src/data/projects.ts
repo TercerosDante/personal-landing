@@ -10,10 +10,16 @@ import tsunago from '../assets/tsunago.png';
 import makevi from '../assets/makevi.png';
 import type { Tag } from './experience';
 
+export type ProjectSlug = 'khash' | 'konfek' | 'tsunago' | 'makevi';
+
 export interface Project {
+  /** URL segment of the project page: `/projects/<slug>`. */
+  slug: ProjectSlug;
   /** Project screenshots, in gallery order. The first one is the cover. */
   images: ImageMetadata[];
   tags: Tag[];
+  /** Short stack line shown on the card (4-5 most relevant tokens). */
+  stack: string[];
   /** Empty = no live link (placeholder / NDA-safe). */
   link: string;
   /**
@@ -36,6 +42,7 @@ export const projectGroups: ProjectGroup[] = [
     kind: 'independent',
     items: [
       {
+        slug: 'khash',
         images: [pos],
         tags: [
           { label: 'NestJS' },
@@ -52,11 +59,13 @@ export const projectGroups: ProjectGroup[] = [
           { label: 'Google Auth' },
           { label: 'DDD + Multi-tenant', hot: true },
         ],
+        stack: ['NestJS', 'PostgreSQL', 'React', 'Capacitor', 'Electron'],
         link: 'https://www.khash.app',
         model: ['SaaS', 'Multi-tenant'],
         repo: 'walkthrough',
       },
       {
+        slug: 'konfek',
         images: [homs],
         tags: [
           { label: 'NestJS' },
@@ -72,6 +81,7 @@ export const projectGroups: ProjectGroup[] = [
           { label: 'PWA' },
           { label: 'Multi-tenant + RLS', hot: true },
         ],
+        stack: ['NestJS', 'PostgreSQL', 'React PWA', 'Go', 'Vision OCR'],
         link: 'https://www.konfek.com',
         model: ['SaaS', 'Multi-tenant'],
         repo: 'walkthrough',
@@ -82,6 +92,7 @@ export const projectGroups: ProjectGroup[] = [
     kind: 'team',
     items: [
       {
+        slug: 'tsunago',
         images: [tsunago],
         tags: [
           { label: 'NestJS' },
@@ -94,10 +105,12 @@ export const projectGroups: ProjectGroup[] = [
           { label: 'Docker' },
           { label: 'Traefik' },
         ],
+        stack: ['NestJS', 'PostgreSQL', 'Stripe', 'AWS', 'Google Maps'],
         link: 'https://tsuna-gou.jp',
         repo: 'private',
       },
       {
+        slug: 'makevi',
         images: [makevi],
         tags: [
           { label: 'NestJS 11' },
@@ -111,6 +124,7 @@ export const projectGroups: ProjectGroup[] = [
           { label: 'TanStack Query' },
           { label: 'Zod' },
         ],
+        stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Stripe', 'Shopee OAuth'],
         link: 'https://makevi.jp',
         model: ['SaaS', 'Multi-tenant'],
         repo: 'private',

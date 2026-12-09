@@ -3,16 +3,36 @@ import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { nav } from '../data/nav';
 import { dict } from '../i18n/content';
+
+interface Props {
+  /** Home URL. Set on pages other than the home so links go back to it. */
+  home?: string;
+  /** Nav item to mark as current on those pages. */
+  current?: (typeof nav)[number]['key'];
+}
+
+const { home, current } = Astro.props;
 ---
 
 <header class="topbar">
-  <div class="brand" data-go="#about">
-    <b>RONALD&nbsp;TERCEROS</b>
-  </div>
+  {
+    home ? (
+      <a class="brand" href={home} aria-label="Ronald Terceros, home">
+        <b>RONALD&nbsp;TERCEROS</b>
+      </a>
+    ) : (
+      <div class="brand" data-go="#about">
+        <b>RONALD&nbsp;TERCEROS</b>
+      </div>
+    )
+  }
   <nav class="nav" id="nav">
     {
       nav.map((item, i) => (
-        <a href={item.href} class={i === 0 ? 'on' : undefined}>
+        <a
+          href={`${home ?? ''}${item.href}`}
+          class={(current ? item.key === current : i === 0) ? 'on' : undefined}
+        >
           <span data-i18n={`nav.${item.key}`}>{dict.nav[item.key]}</span>
         </a>
       ))

@@ -13,17 +13,20 @@ import {
 interface Props {
   title?: string;
   description?: string;
+  /** Extra Spanish copy for this page only, merged into the embedded i18n data. */
+  i18nEs?: Record<string, unknown>;
 }
 
 const {
   title = `${site.name} · ${site.role}`,
   description = site.description,
+  i18nEs = {},
 } = Astro.props;
 
 // Spanish copy + the EN-only bits the client needs (typewriter words, contact
 // form states), embedded once for the in-place language toggle (src/scripts/i18n.ts).
 const i18nData = {
-  es: content.es,
+  es: { ...content.es, ...i18nEs },
   enExtra: {
     tagline: content.en.hero.tagline,
     form: {
