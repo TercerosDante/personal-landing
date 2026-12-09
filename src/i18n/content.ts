@@ -146,7 +146,7 @@ const en: Content = {
     ],
   },
   exp: {
-    title: 'Professional timeline.',
+    title: 'Professional timeline',
     more: 'Show more',
     less: 'Show less',
     visit: 'Open the live site',
@@ -154,7 +154,7 @@ const en: Content = {
     sub: 'Most recent first. Production work on my own products, with remote teams and for international clients.',
     companies: [
       {
-        meta: 'Full-Stack Engineer (Freelance) · Bolivia (Remote)',
+        meta: 'Full-Stack Engineer (Freelance), Bolivia (Remote)',
         when: 'Jan 2026 - Present',
         roles: [
           {
@@ -172,7 +172,7 @@ const en: Content = {
         ],
       },
       {
-        meta: 'Full-Stack Engineer (Independent) · Bolivia (Remote)',
+        meta: 'Full-Stack Engineer (Independent), Bolivia (Remote)',
         when: 'Mar 2026 - Present',
         roles: [
           {
@@ -189,7 +189,7 @@ const en: Content = {
         ],
       },
       {
-        meta: 'Full-Stack Developer · Bolivia (Remote)',
+        meta: 'Full-Stack Developer, Bolivia (Remote)',
         when: 'Feb 2024 - Aug 2026',
         roles: [
           {
@@ -226,7 +226,7 @@ const en: Content = {
         ],
       },
       {
-        meta: 'Full-Stack Developer · Bolivia (Remote / in-site)',
+        meta: 'Full-Stack Developer, Bolivia (Remote / in-site)',
         when: '2020 - 2024',
         roles: [
           {
@@ -241,7 +241,7 @@ const en: Content = {
             ],
           },
           {
-            client: 'US Client · Outsourcing',
+            client: 'US Client, Outsourcing',
             bullets: [
               'Built the React and TypeScript frontend (GraphQL, MUI, Redux) for a building data-tracking app.',
               'Contributed to the NestJS and Firestore backend.',
@@ -252,7 +252,7 @@ const en: Content = {
     ],
   },
   proj: {
-    title: 'Featured projects.',
+    title: 'Featured projects',
     sub: 'Side projects I shipped solo, and products co-developed with teams for international clients, all running in production.',
     view: 'Live App',
     techDetails: 'Details & tech',
@@ -264,7 +264,7 @@ const en: Content = {
         items: [
           {
             title: 'Khash - Multi-Tenant ERP / POS for Restaurants',
-            year: '2026 · Independent',
+            year: '2026 - Independent',
             live: 'In production',
             alt: 'Khash, Multi-Tenant ERP / POS for Restaurants, interface preview',
             summary:
@@ -276,7 +276,7 @@ const en: Content = {
           },
           {
             title: 'Konfek - Multi-Tenant ERP for Textile Manufacturing',
-            year: '2026 · Freelance',
+            year: '2026 - Freelance',
             live: 'In production',
             alt: 'Konfek, Multi-Tenant ERP for Textile Manufacturing, interface preview',
             summary:
@@ -295,7 +295,7 @@ const en: Content = {
         items: [
           {
             title: 'TsunaGo - Assisted Transportation App',
-            year: '2024 · Bolivian Devs',
+            year: '2024 - Bolivian Devs',
             live: 'In production',
             alt: 'TsunaGo, Assisted Transportation App, interface preview',
             summary:
@@ -307,7 +307,7 @@ const en: Content = {
           },
           {
             title: 'Makevi - SaaS for Shopee Store Management',
-            year: '2024 · Bolivian Devs',
+            year: '2024 - Bolivian Devs',
             live: 'In production',
             alt: 'Makevi, SaaS for Shopee Store Management, interface preview',
             summary:
@@ -322,7 +322,7 @@ const en: Content = {
     ],
   },
   edu: {
-    title: 'Training & languages.',
+    title: 'Training & languages',
     languages: 'Languages',
     items: [
       {
@@ -345,7 +345,7 @@ const en: Content = {
   },
   aiDev: {
     eyebrow: 'AI & Dev',
-    title: 'How I work with AI agents.',
+    title: 'How I work with AI agents',
     lead: 'AI coding agents are part of my daily workflow, directed through versioned harnesses I built and maintain. Every change is reviewed and tested before it ships.',
     body: [
       'Each harness lives with its project: AGENTS.md and CLAUDE.md files with project rules and mandatory verification gates, custom skills for a spec, plan, analyze and build workflow with explicit acceptance criteria, and implementer and reviewer subagents.',
@@ -355,7 +355,7 @@ const en: Content = {
       'I remain fully responsible for every line of code that goes to production. Every AI-assisted contribution is carefully reviewed, validated, and adapted to meet my standards for quality, security, and maintainability.',
   },
   contact: {
-    title: "Let's build something.",
+    title: "Let's build something",
     sub: 'Open to full-stack roles and freelance projects. Fastest reply via email or WhatsApp.',
     name: 'Name',
     email: 'Email',
@@ -380,7 +380,7 @@ const en: Content = {
     invalidMessage: 'Please add a short message (at least 10 characters).',
   },
   footer: {
-    copy: '© 2026 Ronald Terceros · Full-Stack Engineer',
+    copy: '© 2026 Ronald Terceros - Full-Stack Engineer',
   },
   lightbox: {
     hint: 'Press Esc or click outside to close',
@@ -422,7 +422,7 @@ const es: Content = {
     ],
   },
   exp: {
-    title: 'Trayectoria profesional.',
+    title: 'Trayectoria profesional',
     more: 'Ver más',
     less: 'Ver menos',
     visit: 'Abrir el sitio en producción',
@@ -430,7 +430,7 @@ const es: Content = {
     sub: 'Más reciente primero. Trabajo en producción en productos propios, con equipos remotos y para clientes internacionales.',
     companies: [
       {
-        meta: 'Ingeniero Full-Stack (Freelance) · Bolivia (Remoto)',
+        meta: 'Ingeniero Full-Stack (Freelance), Bolivia (Remoto)',
         when: 'Ene 2026 - Presente',
         roles: [
           {
@@ -448,7 +448,7 @@ const es: Content = {
         ],
       },
       {
-        meta: 'Ingeniero Full-Stack (Independiente) · Bolivia (Remoto)',
+        meta: 'Ingeniero Full-Stack (Independiente), Bolivia (Remoto)',
         when: 'Mar 2026 - Presente',
         roles: [
           {
@@ -465,7 +465,7 @@ const es: Content = {
         ],
       },
       {
-        meta: 'Desarrollador Full-Stack · Bolivia (Remoto)',
+        meta: 'Desarrollador Full-Stack, Bolivia (Remoto)',
         when: 'Feb 2024 - Ago 2026',
         roles: [
           {
@@ -502,7 +502,7 @@ const es: Content = {
         ],
       },
       {
-        meta: 'Desarrollador Full-Stack · Bolivia (Remoto / presencial)',
+        meta: 'Desarrollador Full-Stack, Bolivia (Remoto / presencial)',
         when: '2020 - 2024',
         roles: [
           {
@@ -517,7 +517,7 @@ const es: Content = {
             ],
           },
           {
-            client: 'Cliente US · Outsourcing',
+            client: 'Cliente US, Outsourcing',
             bullets: [
               'Construí el frontend en React y TypeScript (GraphQL, MUI, Redux) para una aplicación de seguimiento de datos de edificios.',
               'Contribuí al backend en NestJS y Firestore.',
@@ -528,7 +528,7 @@ const es: Content = {
     ],
   },
   proj: {
-    title: 'Proyectos destacados.',
+    title: 'Proyectos destacados',
     sub: 'Proyectos personales que desarrollé solo, y productos co-desarrollados con equipos para clientes internacionales, todos en producción.',
     view: 'App en vivo',
     techDetails: 'Detalles y tecnología',
@@ -540,7 +540,7 @@ const es: Content = {
         items: [
           {
             title: 'Khash - ERP / POS Multi-Tenant para Restaurantes',
-            year: '2026 · Independiente',
+            year: '2026 - Independiente',
             live: 'En producción',
             alt: 'Khash, ERP / POS Multi-Tenant para Restaurantes, vista previa de la interfaz',
             summary:
@@ -552,7 +552,7 @@ const es: Content = {
           },
           {
             title: 'Konfek - ERP Multi-Tenant para Manufactura Textil',
-            year: '2026 · Freelance',
+            year: '2026 - Freelance',
             live: 'En producción',
             alt: 'Konfek, ERP Multi-Tenant para Manufactura Textil, vista previa de la interfaz',
             summary:
@@ -571,7 +571,7 @@ const es: Content = {
         items: [
           {
             title: 'TsunaGo - App de Transporte Asistido',
-            year: '2024 · Bolivian Devs',
+            year: '2024 - Bolivian Devs',
             live: 'En producción',
             alt: 'TsunaGo, App de Transporte Asistido, vista previa de la interfaz',
             summary:
@@ -583,7 +583,7 @@ const es: Content = {
           },
           {
             title: 'Makevi - SaaS para Gestión de Tiendas Shopee',
-            year: '2024 · Bolivian Devs',
+            year: '2024 - Bolivian Devs',
             live: 'En producción',
             alt: 'Makevi, SaaS para Gestión de Tiendas Shopee, vista previa de la interfaz',
             summary:
@@ -598,7 +598,7 @@ const es: Content = {
     ],
   },
   edu: {
-    title: 'Formación e idiomas.',
+    title: 'Formación e idiomas',
     languages: 'Idiomas',
     items: [
       {
@@ -621,7 +621,7 @@ const es: Content = {
   },
   aiDev: {
     eyebrow: 'IA & Dev',
-    title: 'Cómo trabajo con agentes de IA.',
+    title: 'Cómo trabajo con agentes de IA',
     lead: 'Los agentes de IA son parte de mi flujo de trabajo diario, dirigidos mediante harnesses versionados que construí y mantengo. Cada cambio se revisa y se prueba antes de llegar a producción.',
     body: [
       'Cada harness vive con su proyecto: archivos AGENTS.md y CLAUDE.md con reglas del proyecto y verificaciones obligatorias, skills propias para un flujo de especificación, plan, análisis y construcción con criterios de aceptación explícitos, y subagentes implementadores y revisores.',
@@ -631,7 +631,7 @@ const es: Content = {
       'Soy completamente responsable de cada línea de código que llega a producción. Todo lo generado con asistencia de IA es revisado, validado y ajustado para cumplir con estándares de calidad, seguridad y mantenibilidad.',
   },
   contact: {
-    title: 'Construyamos algo.',
+    title: 'Construyamos algo',
     sub: 'Disponible para roles full-stack y proyectos freelance. Respuesta más rápida por email o WhatsApp.',
     name: 'Nombre',
     email: 'Email',
@@ -657,7 +657,7 @@ const es: Content = {
     invalidMessage: 'Escribe un mensaje breve (al menos 10 caracteres).',
   },
   footer: {
-    copy: '© 2026 Ronald Terceros · Ingeniero Full-Stack',
+    copy: '© 2026 Ronald Terceros - Ingeniero Full-Stack',
   },
   lightbox: {
     hint: 'Pulsa Esc o haz clic fuera para cerrar',

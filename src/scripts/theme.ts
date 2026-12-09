@@ -16,15 +16,14 @@ const metaColor = document.querySelector<HTMLMetaElement>(
   'meta[name="theme-color"]',
 );
 
-/** Browser-chrome colors, matching `--paper` in each theme (global.css). */
-const CHROME = { dark: '#14171d', light: '#f3f1ec' } as const;
-
 export function isDark(): boolean {
   return root.dataset.theme === 'dark';
 }
 
 function syncMeta(): void {
-  metaColor?.setAttribute('content', isDark() ? CHROME.dark : CHROME.light);
+  // Browser-chrome color follows `--paper` of the active palette and theme.
+  const paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+  if (paper) metaColor?.setAttribute('content', paper);
 }
 
 function updateLabel(): void {
