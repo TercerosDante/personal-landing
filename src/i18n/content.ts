@@ -65,6 +65,8 @@ export interface Content {
         year: string;
         live?: string;
         alt?: string;
+        /** One caption per screenshot (`projects.ts` `images`, same order). */
+        shots?: string[];
         /** Short visible summary (max 25 words). */
         summary: string;
       }[];
@@ -267,6 +269,17 @@ const en: Content = {
             year: '2026 - Independent',
             live: 'In production',
             alt: 'Khash, Multi-Tenant ERP / POS for Restaurants, interface preview',
+            shots: [
+              'Public site at khash.app.',
+              'Point of sale on desktop: menu grid, the open ticket with extras, and payment by cash, QR or split.',
+              'Checkout with the order summary and the option to print the receipt and the kitchen ticket.',
+              'Image library with 534 ready pictures, to build a menu without taking photos.',
+              'The same point of sale on a phone.',
+              'Open ticket and payment on a phone.',
+              'Catalog shared by all branches, with categories and extras.',
+              'Payment settings of one branch: default method and its own QR code.',
+              'Receipt and kitchen ticket as sent to the thermal printer.',
+            ],
             summary:
               'Restaurant ERP and POS that runs orders, inventory, cash and end-of-day closing across locations, with apps for web, Android and Windows.',
           },
@@ -275,6 +288,16 @@ const en: Content = {
             year: '2026 - Freelance',
             live: 'In production',
             alt: 'Konfek, Multi-Tenant ERP for Textile Manufacturing, interface preview',
+            shots: [
+              'Public site at konfek.com, with self-serve signup.',
+              'Orders as a visual gallery, filtered by stage. Customer details are blurred.',
+              'Product catalog with variants, size groups and a price range per product.',
+              'Public storefront of a workshop, with its designs and a WhatsApp inquiry button.',
+              'Sign-in with Clerk: Google or email.',
+              'Attendance log: clock-in and clock-out per employee.',
+              'Attendance agents and biometric terminals linked to a workshop. Identifiers are blurred.',
+              'Pairing the attendance agent with a one-time code.',
+            ],
             summary:
               'Textile ERP that manages the whole order workflow, from intake to finished order, with stage tracking, custom size groups and built-in reports.',
           },
@@ -529,6 +552,17 @@ const es: Content = {
             year: '2026 - Independiente',
             live: 'En producción',
             alt: 'Khash, ERP / POS Multi-Tenant para Restaurantes, vista previa de la interfaz',
+            shots: [
+              'Sitio público en khash.app.',
+              'Punto de venta en escritorio: menú, cuenta abierta con extras y cobro en efectivo, QR o dividido.',
+              'Cobro con el resumen del pedido y la opción de imprimir recibo y comanda.',
+              'Biblioteca con 534 imágenes listas, para armar el menú sin tomar fotos.',
+              'El mismo punto de venta en un celular.',
+              'Cuenta y cobro en el celular.',
+              'Catálogo compartido entre sucursales, con categorías y extras.',
+              'Configuración de cobro de una sucursal: método por defecto y su propio QR.',
+              'Recibo y comanda tal como salen a la impresora térmica.',
+            ],
             summary:
               'ERP y POS para restaurantes que gestiona pedidos, inventario, caja y cierre diario en varias sucursales, con apps para web, Android y Windows.',
           },
@@ -537,6 +571,16 @@ const es: Content = {
             year: '2026 - Freelance',
             live: 'En producción',
             alt: 'Konfek, ERP Multi-Tenant para Manufactura Textil, vista previa de la interfaz',
+            shots: [
+              'Sitio público en konfek.com, con registro autónomo.',
+              'Pedidos como galería visual, filtrados por etapa. Los datos de clientes están difuminados.',
+              'Catálogo de productos con variantes, grupos de tallas y rango de precios por producto.',
+              'Vitrina pública de un taller, con sus diseños y un botón de consulta por WhatsApp.',
+              'Inicio de sesión con Clerk: Google o correo.',
+              'Registro de asistencia: entrada y salida por empleado.',
+              'Agentes de asistencia y equipos biométricos vinculados a un taller. Los identificadores están difuminados.',
+              'Emparejamiento del agente de asistencia con un código de un solo uso.',
+            ],
             summary:
               'ERP textil que gestiona el flujo de pedidos, del ingreso al pedido terminado, con seguimiento por etapas, grupos de tallas y reportes.',
           },

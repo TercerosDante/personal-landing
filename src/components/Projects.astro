@@ -60,10 +60,18 @@ const MAX_THUMBS = 3;
                 const base = `proj.groups.${gi}.items.${i}`;
                 const shots = full[gi][i];
                 const extra = p.images.length - 1 - MAX_THUMBS;
+                const caps = item.shots ?? [];
+                const capAttr = (k: number) =>
+                  caps[k] ? `data-cap:${base}.shots.${k}` : undefined;
                 return (
                   <article class="proj reveal">
                     <div class="proj-media">
-                      <div class="proj-thumb" data-shot={shots[0].src}>
+                      <div
+                        class="proj-thumb"
+                        data-shot={shots[0].src}
+                        data-cap={caps[0]}
+                        data-i18n-attr={capAttr(0)}
+                      >
                         <Picture
                           src={p.images[0]}
                           alt={item.alt ?? ''}
@@ -87,8 +95,13 @@ const MAX_THUMBS = 3;
                                 type="button"
                                 class="shot"
                                 data-shot={shots[k + 1].src}
-                                aria-label={item.alt ?? ''}
-                                data-i18n-attr={`aria-label:${base}.alt`}
+                                data-cap={caps[k + 1]}
+                                aria-label={caps[k + 1] ?? item.alt ?? ''}
+                                data-i18n-attr={
+                                  caps[k + 1]
+                                    ? `aria-label:${base}.shots.${k + 1};data-cap:${base}.shots.${k + 1}`
+                                    : `aria-label:${base}.alt`
+                                }
                               >
                                 <Picture
                                   src={im}
@@ -108,8 +121,13 @@ const MAX_THUMBS = 3;
                           ))}
                         </ul>
                       )}
-                      {shots.slice(1 + MAX_THUMBS).map((s) => (
-                        <span hidden data-shot={s.src} />
+                      {shots.slice(1 + MAX_THUMBS).map((s, k) => (
+                        <span
+                          hidden
+                          data-shot={s.src}
+                          data-cap={caps[k + 1 + MAX_THUMBS]}
+                          data-i18n-attr={capAttr(k + 1 + MAX_THUMBS)}
+                        />
                       ))}
                     </div>
                     <div class="proj-body">

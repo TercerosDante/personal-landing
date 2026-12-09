@@ -360,24 +360,28 @@ function initForm(f: HTMLFormElement): void {
   if (!lb || !lbImg) return;
   const lbPrev = document.getElementById('lbPrev');
   const lbNext = document.getElementById('lbNext');
-  let shots: string[] = [];
+  let shots: { src: string; cap: string }[] = [];
   let at = 0;
   let cover: HTMLImageElement | null = null;
   const show = (i: number) => {
     at = (i + shots.length) % shots.length;
-    const alt = cover?.getAttribute('alt') || '';
-    lbImg.src = shots[at];
+    // A shot with its own caption (project pages) shows it; otherwise the
+    // cover's alt names the project.
+    const cap = shots[at].cap;
+    const alt = cap || cover?.getAttribute('alt') || '';
+    lbImg.src = shots[at].src;
     lbImg.alt = alt;
     const many = shots.length > 1;
     if (lbCap)
       lbCap.textContent =
-        alt.replace(/,.*$/, '') + (many ? `  ${at + 1} / ${shots.length}` : '');
+        (cap || alt.replace(/,.*$/, '')) +
+        (many ? `  ${at + 1} / ${shots.length}` : '');
     if (lbPrev) lbPrev.hidden = !many;
     if (lbNext) lbNext.hidden = !many;
   };
   const open = (media: HTMLElement, i: number) => {
     shots = Array.from(media.querySelectorAll<HTMLElement>('[data-shot]')).map(
-      (el) => el.dataset.shot || '',
+      (el) => ({ src: el.dataset.shot || '', cap: el.dataset.cap || '' }),
     );
     cover = media.querySelector('.proj-thumb img');
     show(i);
@@ -397,6 +401,39 @@ function initForm(f: HTMLFormElement): void {
     );
   });
   lbClose?.addEventListener('click', close);
+
+  // Project page gallery: one stage, thumbnails and arrows switch the slide.
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const slides = Array.from(g.querySelectorAll<HTMLElement>('.cg-slide'));
+    const texts = Array.from(g.querySelectorAll<HTMLElement>('.cg-text'));
+    const thumbs = Array.from(g.querySelectorAll<HTMLElement>('.cg-thumb'));
+    const count = g.querySelector('.cg-count');
+    const n = slides.length;
+    if (n < 2) return;
+    let cur = 0;
+    const go = (i: number) => {
+      cur = (i + n) % n;
+      slides.forEach((el, k) => el.classList.toggle('on', k === cur));
+      texts.forEach((el, k) => el.classList.toggle('on', k === cur));
+      thumbs.forEach((el, k) =>
+        k === cur
+          ? el.setAttribute('aria-current', 'true')
+          : el.removeAttribute('aria-current'),
+      );
+      if (count) count.textContent = `${cur + 1} / ${n}`;
+      const strip = thumbs[cur]?.closest<HTMLElement>('.cg-thumbs');
+      const li = thumbs[cur]?.parentElement;
+      if (strip && li)
+        strip.scrollTo({
+          left: li.offsetLeft - (strip.clientWidth - li.offsetWidth) / 2,
+          behavior: 'smooth',
+        });
+    };
+    thumbs.forEach((el, k) => el.addEventListener('click', () => go(k)));
+    g.querySelectorAll<HTMLElement>('[data-cg]').forEach((el) =>
+      el.addEventListener('click', () => go(cur + Number(el.dataset.cg))),
+    );
+  });
   lbPrev?.addEventListener('click', () => show(at - 1));
   lbNext?.addEventListener('click', () => show(at + 1));
   lb.addEventListener('click', (e) => {

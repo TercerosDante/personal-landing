@@ -14,6 +14,7 @@ import { projectGroups, type ProjectSlug } from '../../data/projects';
 import { site } from '../../data/site';
 import { dict } from '../../i18n/content';
 import { cases, caseUi } from '../../i18n/cases';
+import { caseMedia } from '../../data/caseMedia';
 
 export function getStaticPaths() {
   return projectGroups.flatMap((g) =>
@@ -33,12 +34,21 @@ const caseTaglines = Object.fromEntries(
   others.map((o) => [o.slug, cases[o.slug].es.tagline]),
 );
 
-const cover = project.images[0];
 const shots = await Promise.all(
   project.images.map((im) =>
     getImage({ src: im, format: 'webp', width: Math.min(1600, im.width) }),
   ),
 );
+
+const diagram = caseMedia[slug]?.diagram;
+
+// Captions of the screenshots live with the home card copy, so the gallery
+// reads the same on both pages.
+const gi = projectGroups.findIndex((g) => g.items.includes(project));
+const pi = projectGroups[gi].items.indexOf(project);
+const base = `proj.groups.${gi}.items.${pi}`;
+const caps = dict.proj.groups[gi].items[pi].shots ?? [];
+const many = project.images.length > 1;
 ---
 
 <Layout
@@ -92,19 +102,101 @@ const shots = await Promise.all(
       </dl>
     </header>
 
-    <div class="proj-media case-cover reveal">
-      <div class="proj-thumb" data-shot={shots[0].src}>
-        <Picture
-          src={cover}
-          alt={`${c.name}, ${c.tagline}`}
-          formats={['avif', 'webp']}
-          fallbackFormat="webp"
-          widths={[560, 800, 1100, 1600]}
-          sizes="(max-width:1180px) 92vw, 1084px"
-          loading="eager"
-        />
+    <div class="proj-media case-gallery reveal" data-gallery>
+      <div class="cg-stage">
+        {
+          project.images.map((im, k) => (
+            <button
+              type="button"
+              class:list={['proj-thumb', 'cg-slide', { on: k === 0 }]}
+              data-shot={shots[k].src}
+              data-cap={caps[k]}
+              data-i18n-attr={
+                caps[k] ? `data-cap:${base}.shots.${k}` : undefined
+              }
+            >
+              <Picture
+                src={im}
+                alt={caps[k] ?? `${c.name}, ${c.tagline}`}
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[
+                  ...[560, 800, 1100].filter((w) => w < im.width),
+                  Math.min(1600, im.width),
+                ]}
+                sizes="(max-width:1180px) 92vw, 1084px"
+                loading={k === 0 ? 'eager' : 'lazy'}
+              />
+            </button>
+          ))
+        }
+        {
+          many && (
+            <>
+              <button
+                type="button"
+                class="cg-nav cg-prev"
+                data-cg="-1"
+                aria-label={dict.lightbox.prev}
+                data-i18n-attr="aria-label:lightbox.prev"
+              >
+                <Icon name="ph:caret-left" size={18} />
+              </button>
+              <button
+                type="button"
+                class="cg-nav cg-next"
+                data-cg="1"
+                aria-label={dict.lightbox.next}
+                data-i18n-attr="aria-label:lightbox.next"
+              >
+                <Icon name="ph:caret-right" size={18} />
+              </button>
+            </>
+          )
+        }
       </div>
-      {shots.slice(1).map((s) => <span hidden data-shot={s.src} />)}
+      {
+        many && (
+          <>
+            <p class="cg-cap" aria-live="polite">
+              <span class="cg-count">1 / {project.images.length}</span>
+              {caps.map((cap, k) => (
+                <span
+                  class:list={['cg-text', { on: k === 0 }]}
+                  data-i18n={`${base}.shots.${k}`}
+                >
+                  {cap}
+                </span>
+              ))}
+            </p>
+            <ul class="cg-thumbs">
+              {project.images.map((im, k) => (
+                <li>
+                  <button
+                    type="button"
+                    class="cg-thumb"
+                    aria-label={caps[k]}
+                    aria-current={k === 0 ? 'true' : undefined}
+                    data-i18n-attr={
+                      caps[k] ? `aria-label:${base}.shots.${k}` : undefined
+                    }
+                  >
+                    <Picture
+                      src={im}
+                      alt=""
+                      formats={['avif', 'webp']}
+                      fallbackFormat="webp"
+                      widths={[160, 320]}
+                      sizes="96px"
+                      loading="lazy"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
     </div>
 
     <div class="case-body">
@@ -113,6 +205,37 @@ const shots = await Promise.all(
           <section class="case-sec reveal">
             <h2 data-i18n={`case.sections.${si}.title`}>{s.title}</h2>
             <div class="case-sec-main">
+              {diagram?.section === si && c.diagram && (
+                <figure class="case-diagram">
+                  <div class="cd-tiers">
+                    {c.diagram.tiers.map((tier, ti) => (
+                      <div class="cd-tier">
+                        <p
+                          class="cd-label"
+                          data-i18n={`case.diagram.tiers.${ti}.label`}
+                        >
+                          {tier.label}
+                        </p>
+                        <ul class="cd-nodes">
+                          {tier.nodes.map((n, ni) => (
+                            <li>
+                              <b
+                                data-i18n={`case.diagram.tiers.${ti}.nodes.${ni}`}
+                              >
+                                {n}
+                              </b>
+                              <span>{diagram.tiers[ti][ni]}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <figcaption data-i18n="case.diagram.caption">
+                    {c.diagram.caption}
+                  </figcaption>
+                </figure>
+              )}
               {s.body?.map((par, pi) => (
                 <p data-i18n={`case.sections.${si}.body.${pi}`}>{par}</p>
               ))}

@@ -20,12 +20,20 @@ export interface CaseSection {
   items?: { name: string; text: string }[];
 }
 
+export interface CaseDiagramCopy {
+  caption: string;
+  /** Tiers top to bottom, same shape as `caseMedia[slug].diagram.tiers`. */
+  tiers: { label: string; nodes: string[] }[];
+}
+
 export interface CaseCopy {
   name: string;
   tagline: string;
   intro: string;
   facts: { label: string; value: string }[];
   sections: CaseSection[];
+  /** Labels of the architecture diagram, when the project has one. */
+  diagram?: CaseDiagramCopy;
   /** Closing note above the contact button. */
   closing: string;
 }
@@ -137,6 +145,23 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
           ],
         },
       ],
+      diagram: {
+        caption:
+          'How the parts connect: every client app talks to one API, which owns the data.',
+        tiers: [
+          {
+            label: 'Client apps',
+            nodes: [
+              'POS web app',
+              'Windows app',
+              'Android app',
+              'Operator console',
+            ],
+          },
+          { label: 'Backend', nodes: ['API', 'Sign-in'] },
+          { label: 'Data', nodes: ['Database'] },
+        ],
+      },
       closing:
         'The repository is private. I can walk you through the code and the decisions behind it on a call.',
     },
@@ -204,10 +229,6 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
         },
         {
           title: 'Apps nativas y releases',
-          body: [
-            'Un solo código base en React se publica como PWA, app de Windows (Electron) y app de Android (Capacitor), con impresión térmica nativa por USB, Bluetooth y red.',
-            'CI compila, firma, versiona y publica el instalador de Windows y el APK de Android, con actualizaciones OTA, auto-actualización de escritorio y política de actualización forzada.',
-          ],
         },
         {
           title: 'Pruebas y entrega',
@@ -223,6 +244,23 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
           ],
         },
       ],
+      diagram: {
+        caption:
+          'Cómo se conectan las partes: todas las apps cliente hablan con una sola API, que es dueña de los datos.',
+        tiers: [
+          {
+            label: 'Apps cliente',
+            nodes: [
+              'App web del POS',
+              'App de Windows',
+              'App de Android',
+              'Consola de operadores',
+            ],
+          },
+          { label: 'Backend', nodes: ['API', 'Inicio de sesión'] },
+          { label: 'Datos', nodes: ['Base de datos'] },
+        ],
+      },
       closing:
         'El repositorio es privado. Puedo mostrarte el código y las decisiones detrás de él en una llamada.',
     },
@@ -316,6 +354,18 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
           ],
         },
       ],
+      diagram: {
+        caption:
+          'How the parts connect: the apps and the attendance agent talk to one API, which owns the data.',
+        tiers: [
+          {
+            label: 'Client apps',
+            nodes: ['App', 'Admin console', 'Public site', 'Attendance agent'],
+          },
+          { label: 'Backend', nodes: ['API', 'Sign-in', 'Vision OCR'] },
+          { label: 'Data', nodes: ['Database', 'Images'] },
+        ],
+      },
       closing:
         'The repository is private. I can walk you through the code and the decisions behind it on a call.',
     },
@@ -406,6 +456,26 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
           ],
         },
       ],
+      diagram: {
+        caption:
+          'Cómo se conectan las partes: las apps y el agente de asistencia hablan con una sola API, que es dueña de los datos.',
+        tiers: [
+          {
+            label: 'Apps cliente',
+            nodes: [
+              'App',
+              'Consola de administración',
+              'Sitio público',
+              'Agente de asistencia',
+            ],
+          },
+          {
+            label: 'Backend',
+            nodes: ['API', 'Inicio de sesión', 'OCR con visión'],
+          },
+          { label: 'Datos', nodes: ['Base de datos', 'Imágenes'] },
+        ],
+      },
       closing:
         'El repositorio es privado. Puedo mostrarte el código y las decisiones detrás de él en una llamada.',
     },

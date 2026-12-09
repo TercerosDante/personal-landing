@@ -4,8 +4,23 @@
  * `proj.groups[g].items[i]` (same order).
  */
 import type { ImageMetadata } from 'astro';
-import pos from '../assets/pos.png';
-import homs from '../assets/homs.png';
+import khashPos from '../assets/cases/khash/pos.png';
+import khashCheckout from '../assets/cases/khash/checkout.png';
+import khashLibrary from '../assets/cases/khash/library.png';
+import khashMobilePos from '../assets/cases/khash/mobile-pos.png';
+import khashMobileCart from '../assets/cases/khash/mobile-cart.png';
+import khashCatalog from '../assets/cases/khash/catalog.png';
+import khashSettings from '../assets/cases/khash/settings.png';
+import khashTicket from '../assets/cases/khash/ticket.png';
+import khashLanding from '../assets/cases/khash/landing.png';
+import konfekLanding from '../assets/cases/konfek/landing.png';
+import konfekOrders from '../assets/cases/konfek/orders.png';
+import konfekProducts from '../assets/cases/konfek/products.png';
+import konfekStorefront from '../assets/cases/konfek/storefront.png';
+import konfekSignin from '../assets/cases/konfek/signin.png';
+import konfekAttendance from '../assets/cases/konfek/attendance.png';
+import konfekAgents from '../assets/cases/konfek/agents.png';
+import konfekPairing from '../assets/cases/konfek/pairing.png';
 import tsunago from '../assets/tsunago.png';
 import makevi from '../assets/makevi.png';
 import type { Tag } from './experience';
@@ -43,7 +58,17 @@ export const projectGroups: ProjectGroup[] = [
     items: [
       {
         slug: 'khash',
-        images: [pos],
+        images: [
+          khashLanding,
+          khashPos,
+          khashCheckout,
+          khashLibrary,
+          khashMobilePos,
+          khashMobileCart,
+          khashCatalog,
+          khashSettings,
+          khashTicket,
+        ],
         tags: [
           { label: 'NestJS' },
           { label: 'PostgreSQL' },
@@ -66,7 +91,16 @@ export const projectGroups: ProjectGroup[] = [
       },
       {
         slug: 'konfek',
-        images: [homs],
+        images: [
+          konfekLanding,
+          konfekOrders,
+          konfekProducts,
+          konfekStorefront,
+          konfekSignin,
+          konfekAttendance,
+          konfekAgents,
+          konfekPairing,
+        ],
         tags: [
           { label: 'NestJS' },
           { label: 'PostgreSQL' },
