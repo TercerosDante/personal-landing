@@ -225,7 +225,9 @@ const many = project.images.length > 1;
                               >
                                 {n}
                               </b>
-                              <span>{diagram.tiers[ti][ni]}</span>
+                              {diagram.tiers[ti][ni] && (
+                                <span>{diagram.tiers[ti][ni]}</span>
+                              )}
                             </li>
                           ))}
                         </ul>
