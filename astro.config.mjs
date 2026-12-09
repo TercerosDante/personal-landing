@@ -14,6 +14,10 @@ export default defineConfig({
   // to the Vercel project) for shares to resolve.
   site: 'https://ronaldterceros.com',
 
+  // Inline the stylesheet into each page: one request less before first
+  // paint. It is small (about 9 KB gzipped) and there are only a few pages.
+  build: { inlineStylesheets: 'always' },
+
   // Self-hosted, subset, preloaded fonts via Astro's built-in Fonts API —
   // no render-blocking Google Fonts CDN. https://docs.astro.build/en/guides/fonts/
   fonts: [

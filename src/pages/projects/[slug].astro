@@ -126,6 +126,7 @@ const many = project.images.length > 1;
                 ]}
                 sizes="(max-width:1180px) 92vw, 1084px"
                 loading={k === 0 ? 'eager' : 'lazy'}
+                fetchpriority={k === 0 ? 'high' : undefined}
               />
             </button>
           ))
