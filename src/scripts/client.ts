@@ -57,47 +57,6 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 })();
 
-/* ============================== BLUEPRINT GRID (static, theme-aware) ============================== */
-(() => {
-  const cv = document.getElementById('warp') as HTMLCanvasElement | null;
-  const ctx = cv?.getContext('2d');
-  if (!cv || !ctx) return;
-  const GAP = 46;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function draw(): void {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    cv!.width = W * dpr;
-    cv!.height = H * dpr;
-    cv!.style.width = `${W}px`;
-    cv!.style.height = `${H}px`;
-    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx!.clearRect(0, 0, W, H);
-    ctx!.lineWidth = 1;
-    ctx!.strokeStyle =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue('--grid')
-        .trim() || 'rgba(48,66,96,0.07)';
-    const cols = Math.ceil(W / GAP) + 2;
-    const rows = Math.ceil(H / GAP) + 2;
-    for (let r = 0; r < rows; r++) {
-      ctx!.beginPath();
-      ctx!.moveTo(0, r * GAP);
-      ctx!.lineTo(W, r * GAP);
-      ctx!.stroke();
-    }
-    for (let c = 0; c < cols; c++) {
-      ctx!.beginPath();
-      ctx!.moveTo(c * GAP, 0);
-      ctx!.lineTo(c * GAP, H);
-      ctx!.stroke();
-    }
-  }
-  draw();
-  window.addEventListener('resize', draw);
-  window.addEventListener('themechange', draw);
-})();
-
 /* ============================== NAV (menu · smooth scroll · active link) ============================== */
 (() => {
   const nav = document.getElementById('nav');

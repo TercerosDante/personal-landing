@@ -10,6 +10,10 @@ export interface Tag {
 
 export interface Role {
   name: string;
+  /** Live production site, when there is a public one. */
+  link?: string;
+  /** Third-party article about the project, for products with no public site. */
+  article?: string;
   tags: Tag[];
 }
 
@@ -20,10 +24,57 @@ export interface Company {
 
 export const experience: Company[] = [
   {
+    name: 'Konfek',
+    roles: [
+      {
+        name: 'konfek.com',
+        link: 'https://www.konfek.com',
+        tags: [
+          { label: 'NestJS' },
+          { label: 'TypeScript' },
+          { label: 'PostgreSQL' },
+          { label: 'Prisma' },
+          { label: 'Multi-tenant · RLS', hot: true },
+          { label: 'Vision OCR', hot: true },
+          { label: 'Zod' },
+          { label: 'React PWA' },
+          { label: 'Go' },
+          { label: 'Clerk' },
+          { label: 'Docker' },
+          { label: 'Traefik' },
+          { label: 'Cloudflare' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Khash',
+    roles: [
+      {
+        name: 'khash.app',
+        link: 'https://www.khash.app',
+        tags: [
+          { label: 'NestJS' },
+          { label: 'TypeScript' },
+          { label: 'PostgreSQL' },
+          { label: 'React' },
+          { label: 'Multi-tenant', hot: true },
+          { label: 'Clerk' },
+          { label: 'Cloudflare Access' },
+          { label: 'Electron' },
+          { label: 'Capacitor' },
+          { label: 'Thermal printing', hot: true },
+          { label: 'GitHub Actions' },
+        ],
+      },
+    ],
+  },
+  {
     name: 'Bolivian Devs',
     roles: [
       {
         name: 'TsunaGo',
+        link: 'https://tsuna-gou.jp',
         tags: [
           { label: 'NestJS' },
           { label: 'TypeScript' },
@@ -34,13 +85,13 @@ export const experience: Company[] = [
           { label: 'AWS' },
           { label: 'Google Maps' },
           { label: 'GitHub Actions' },
+          { label: 'Docker' },
           { label: 'Traefik' },
-          { label: 'React Native' },
-          { label: 'Expo' },
         ],
       },
       {
         name: 'Makevi',
+        link: 'https://makevi.jp',
         tags: [
           { label: 'NestJS 11' },
           { label: 'Prisma 6' },
@@ -55,16 +106,18 @@ export const experience: Company[] = [
         ],
       },
       {
-        name: 'RING',
-        tags: [{ label: 'NestJS' }, { label: 'Prisma' }, { label: 'React' }],
-      },
-      {
         name: 'Joint',
+        link: 'https://joint-data.com/',
         tags: [
           { label: 'OpenAPI' },
+          { label: 'OAuth 2.0' },
           { label: 'iPaaS' },
           { label: 'Integrations' },
         ],
+      },
+      {
+        name: 'RING',
+        tags: [{ label: 'NestJS' }, { label: 'Prisma' }, { label: 'React' }],
       },
     ],
   },
@@ -73,6 +126,8 @@ export const experience: Company[] = [
     roles: [
       {
         name: 'Cosmic Latte',
+        article:
+          'https://www.jalasoft.com/blog/four-ways-in-which-jalasoft-is-innovating#:~:text=Data%20Collection%20Solution%3A%20Cosmic%20Latte',
         tags: [
           { label: 'Node.js' },
           { label: 'MongoDB' },

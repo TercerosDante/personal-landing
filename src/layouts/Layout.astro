@@ -60,6 +60,11 @@ const personLd = {
     'AWS',
     'Docker',
     'Kubernetes',
+    'Multi-tenant SaaS',
+    'REST APIs',
+    'Webhooks',
+    'LLM integrations',
+    'CI/CD',
   ],
   sameAs: [site.linkedin, site.github].filter(Boolean),
 };
@@ -70,8 +75,8 @@ const personLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#14171d" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f1ec" />
     {/* Apply a saved manual theme before first paint (hash pinned in vercel.json CSP). */}
     <script is:inline>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
     <noscript
@@ -111,7 +116,8 @@ const personLd = {
       set:html={JSON.stringify(personLd)}
     />
 
-    <Font cssVariable="--font-archivo" />
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-body" />
     <Font cssVariable="--font-mono" />
   </head>
   <body>

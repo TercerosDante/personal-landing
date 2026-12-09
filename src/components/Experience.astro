@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { experience } from '../data/experience';
 import { dict } from '../i18n/content';
 
@@ -34,16 +35,62 @@ const t = dict.exp;
                   >
                     {t.companies[ci].roles[ri].client}
                   </span>
+                  {role.link && (
+                    <a
+                      class="xp-link"
+                      href={role.link}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={t.visit}
+                      title={t.visit}
+                      data-i18n-attr="aria-label:exp.visit;title:exp.visit"
+                    >
+                      <Icon name="ph:arrow-up-right" size={15} />
+                    </a>
+                  )}
+                  {role.article && (
+                    <a
+                      class="xp-link"
+                      href={role.article}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={t.article}
+                      title={t.article}
+                      data-i18n-attr="aria-label:exp.article;title:exp.article"
+                    >
+                      <Icon name="ph:article" size={15} />
+                    </a>
+                  )}
                 </div>
                 <ul class="xp-bullets">
-                  {t.companies[ci].roles[ri].bullets.map((b, bi) => (
-                    <li
-                      data-i18n={`exp.companies.${ci}.roles.${ri}.bullets.${bi}`}
-                    >
-                      {b}
-                    </li>
-                  ))}
+                  <li data-i18n={`exp.companies.${ci}.roles.${ri}.bullets.0`}>
+                    {t.companies[ci].roles[ri].bullets[0]}
+                  </li>
                 </ul>
+                {t.companies[ci].roles[ri].bullets.length > 1 && (
+                  <details class="xp-more">
+                    <summary>
+                      <span class="xm-more" data-i18n="exp.more">
+                        {t.more}
+                      </span>
+                      <span class="xm-less" data-i18n="exp.less">
+                        {t.less}
+                      </span>
+                      <span class="xm-n" aria-hidden="true">
+                        +{t.companies[ci].roles[ri].bullets.length - 1}
+                      </span>
+                    </summary>
+                    <ul class="xp-bullets">
+                      {t.companies[ci].roles[ri].bullets.slice(1).map((b, bi) => (
+                        <li
+                          data-i18n={`exp.companies.${ci}.roles.${ri}.bullets.${bi + 1}`}
+                        >
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
                 <ul class="chips">
                   {role.tags.map((tag) => (
                     <li class={tag.hot ? 'hot' : undefined}>{tag.label}</li>

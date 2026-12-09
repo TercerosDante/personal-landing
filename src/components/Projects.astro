@@ -5,14 +5,6 @@ import { projectGroups } from '../data/projects';
 import { dict } from '../i18n/content';
 
 const t = dict.proj;
-
-/**
- * Layout per group, so the section never repeats one composition:
- *   independent → first item is a full-width feature, the rest are splits
- *   team        → a two-column grid of stacked cards
- */
-const variantFor = (kind: string, i: number) =>
-  kind === 'team' ? 'stacked' : i === 0 ? 'feature' : 'split';
 ---
 
 <section class="sec" id="projects">
@@ -40,20 +32,13 @@ const variantFor = (kind: string, i: number) =>
                 {g.note}
               </span>
             </div>
-            <div class={`proj-grid is-${group.kind}`}>
+            <div class="proj-grid">
               {group.items.map((p, i) => {
                 const item = g.items[i];
                 const live = item.live;
                 const base = `proj.groups.${gi}.items.${i}`;
-                const variant = variantFor(group.kind, i);
-                const sizes =
-                  variant === 'feature'
-                    ? '(max-width:1180px) 92vw, 1100px'
-                    : variant === 'split'
-                      ? '(max-width:900px) 92vw, 540px'
-                      : '(max-width:900px) 92vw, 520px';
                 return (
-                  <article class={`proj is-${variant} reveal`}>
+                  <article class="proj reveal">
                     <div class="proj-thumb">
                       <Picture
                         src={p.image}
@@ -61,8 +46,8 @@ const variantFor = (kind: string, i: number) =>
                         data-i18n-attr={`alt:${base}.alt`}
                         formats={['avif', 'webp']}
                         fallbackFormat="webp"
-                        widths={[480, 560, 760, 1100, 1600]}
-                        sizes={sizes}
+                        widths={[400, 560, 800, 1100, 1600]}
+                        sizes="(max-width:760px) 92vw, 380px"
                       />
                       <span class="zoom-hint">
                         <span class="zh">
