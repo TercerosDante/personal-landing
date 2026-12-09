@@ -32,7 +32,7 @@ export const caseMedia: Partial<Record<ProjectSlug, CaseMedia>> = {
     diagram: {
       section: 1,
       tiers: [
-        ['React, PWA', 'admin.konfek.com', 'Astro', 'Go'],
+        ['React, PWA', '', 'Astro', 'Go'],
         ['NestJS, Prisma', 'Clerk', 'Gemini / OpenAI'],
         ['Neon Postgres, RLS', 'Cloudinary'],
       ],

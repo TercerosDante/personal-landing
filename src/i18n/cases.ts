@@ -299,7 +299,7 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
             },
             {
               name: 'Admin console',
-              text: 'admin.konfek.com. The administration console of the platform.',
+              text: 'The internal console for administering the platform.',
             },
             {
               name: 'Public site',
@@ -401,7 +401,7 @@ export const cases: Record<ProjectSlug, Record<Lang, CaseCopy>> = {
             },
             {
               name: 'Consola de administración',
-              text: 'admin.konfek.com. La consola de administración de la plataforma.',
+              text: 'La consola interna para administrar la plataforma.',
             },
             {
               name: 'Sitio público',
